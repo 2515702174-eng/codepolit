@@ -90,3 +90,7 @@ python -m pytest tests/test_upload_component.py tests/test_browser.py -q --run-b
 历史运行输出、旧截图预览和临时脚本已清理；测试、Benchmark 样例及评分实现继续保留。新测试输出写入已忽略的 `test-results/`，新 Benchmark 输出也不提交 Git。
 
 主交接记录和清理验证结果见 [审查修正与交接](docs/2026-11-02-审查修正与LLM接入交接.md)。
+
+## 工程一致性约定
+
+目录与配置归属、前后端协作及 Git 交付规则见 [CONSISTENCY.md](CONSISTENCY.md)。

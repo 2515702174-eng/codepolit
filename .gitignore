@@ -1,15 +1,86 @@
+# Python bytecode, caches and local environments
 __pycache__/
+*.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.hypothesis/
 .venv/
+venv/
+env/
+ENV/
+.conda/
+*.egg-info/
+.eggs/
+
+# Local environment and credentials; keep shareable templates
 .env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.envrc
+/secrets/
+/.secrets/
+/id_rsa
+/id_ed25519
+*.local.key
+*.private.pem
+
+# Node dependencies and generated frontend output (React/Vite if added)
 node_modules/
-.taste-skill/
-data/
-test-results/
-*.pyc
-# 本地测试、基准运行产物与开发环境不提交
-benchmark/tmp/
-.upload-test*/
-benchmark/results/
-.test-run*/
+.npm/
+.pnpm-store/
+.vite/
+/coverage/
+/frontend/coverage/
+/dist/
+/build/
+/frontend/dist/
+/frontend/build/
+*.tsbuildinfo
+
+# Browser profiles, authentication state and generated test reports
+/playwright-report/
+/blob-report/
+/test-results/
+/playwright/.auth/
+/playwright/.cache/
+/.browser-data/
+/chrome-profile/
+/.upload-test*/
+/.test-run*/
+/benchmark/tmp/
+/benchmark/results/
+.coverage
+.coverage.*
+/coverage.xml
+/htmlcov/
+
+# CodePilot private runtime data (SQLite, uploads, screenshots)
+/data/
+/.taste-skill/
+
+# Local Docker overrides and credentials; keep Dockerfile/compose definitions
+/docker-compose.override.yml
+/docker-compose.override.yaml
+/compose.override.yml
+/compose.override.yaml
+/.docker/
+
+# IDE and OS files
 .idea/
+.vscode/*.local.json
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Generated logs and explicitly local temporary directories
+*.log
+/logs/
+/tmp/
+/temp/
