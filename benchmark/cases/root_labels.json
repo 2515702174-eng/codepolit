@@ -1,0 +1,402 @@
+{
+  "version": "1.0.0",
+  "source": "Authored fixture expectations plus explicit same-cause mapping; no detector outputs.",
+  "reviewStatus": "pending human review",
+  "labels": {
+    "01-overflow-fixed-width": {
+      "desktop-1440": [],
+      "mobile-390": [
+        {
+          "id": "01-overflow-fixed-width:page-scroll",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              }
+            }
+          ],
+          "rationale": "页面出现整页横向滚动是本场景的核心机制"
+        }
+      ]
+    },
+    "02-overflow-content-box": {
+      "desktop-1440": [
+        {
+          "id": "02-overflow-content-box:box-model",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "box-model-overflow"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case02-field"
+              }
+            }
+          ],
+          "rationale": "表单控件实际边界超过父容器，是盒模型规则的目标场景"
+        }
+      ],
+      "mobile-390": [
+        {
+          "id": "02-overflow-content-box:page-scroll",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              }
+            },
+            {
+              "ruleIds": [
+                "box-model-overflow"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case02-field"
+              }
+            }
+          ],
+          "rationale": "固定 44px 额外宽度使 390px 视口产生整页横向滚动"
+        }
+      ]
+    },
+    "03-overflow-nowrap": {
+      "desktop-1440": [],
+      "mobile-390": [
+        {
+          "id": "03-overflow-nowrap:page-scroll",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              }
+            }
+          ],
+          "rationale": "整页被不可换行文本撑开，属于页面级横向溢出"
+        }
+      ]
+    },
+    "04-clipping-button-text": {
+      "desktop-1440": [
+        {
+          "id": "04-clipping-button-text:button-text-cut",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "text-clipping",
+                "content-clipped",
+                "scroll-container-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case04-button"
+              }
+            }
+          ],
+          "rationale": "两条规则都描述“按钮文字被裁切”这一根因；content-clipped 在本实现中最高只能是 suspected"
+        }
+      ],
+      "mobile-390": [
+        {
+          "id": "04-clipping-button-text:button-text-cut",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "text-clipping",
+                "content-clipped",
+                "scroll-container-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case04-button"
+              }
+            }
+          ],
+          "rationale": "两条规则都描述“按钮文字被裁切”这一根因；content-clipped 在本实现中最高只能是 suspected"
+        }
+      ]
+    },
+    "05-clipping-multiline": {
+      "desktop-1440": [
+        {
+          "id": "05-clipping-multiline:text-cut",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "text-clipping",
+                "content-clipped",
+                "scroll-container-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case05-summary"
+              }
+            }
+          ],
+          "rationale": "文本实际尺寸超过可见区域，纵向裁切属于该规则的直接范围"
+        }
+      ],
+      "mobile-390": [
+        {
+          "id": "05-clipping-multiline:text-cut",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "text-clipping",
+                "content-clipped",
+                "scroll-container-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case05-summary"
+              }
+            }
+          ],
+          "rationale": "文本实际尺寸超过可见区域，纵向裁切属于该规则的直接范围"
+        }
+      ]
+    },
+    "06-occlusion-full-cover": {
+      "desktop-1440": [
+        {
+          "id": "06-occlusion-full-cover:occluded",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case06-action"
+              }
+            }
+          ],
+          "rationale": "关键可交互元素被完整覆盖"
+        }
+      ],
+      "mobile-390": [
+        {
+          "id": "06-occlusion-full-cover:occluded",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case06-action"
+              }
+            }
+          ],
+          "rationale": "关键可交互元素被完整覆盖"
+        }
+      ]
+    },
+    "07-healthy-responsive": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "08-valid-scroll-table": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "09-valid-carousel-clip": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "10-valid-offscreen-drawer": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "11-valid-text-ellipsis": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "12-valid-modal-overlay": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "13-dynamic-mount-healthy": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "14-dynamic-mount-overflow": {
+      "desktop-1440": [],
+      "mobile-390": [
+        {
+          "id": "14-dynamic-mount-overflow:page-scroll",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              }
+            }
+          ],
+          "rationale": "挂载完成后页面确实出现整页横向滚动"
+        }
+      ]
+    },
+    "15-dynamic-image-shift": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "16-dynamic-font-reflow": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "17-dynamic-entry-animation": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "18-dynamic-lazy-growth": {
+      "desktop-1440": [
+        {
+          "id": "18-dynamic-lazy-growth:late-text-cut",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "text-clipping",
+                "content-clipped",
+                "scroll-container-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case18-late-summary"
+              }
+            }
+          ],
+          "rationale": "滚动采样覆盖到追加区域后应检出纵向文本裁切"
+        }
+      ],
+      "mobile-390": [
+        {
+          "id": "18-dynamic-lazy-growth:late-text-cut",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "text-clipping",
+                "content-clipped",
+                "scroll-container-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case18-late-summary"
+              }
+            }
+          ],
+          "rationale": "滚动采样覆盖到追加区域后应检出纵向文本裁切"
+        }
+      ]
+    },
+    "19-boundary-never-stable": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "20-boundary-dom-truncation": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "21a-overflow-20px": {
+      "desktop-1440": [
+        {
+          "id": "21a-overflow-20px:page-horizontal-overflow",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              }
+            }
+          ],
+          "rationale": "Independent authored geometry defect."
+        }
+      ],
+      "mobile-390": [
+        {
+          "id": "21a-overflow-20px:page-horizontal-overflow",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              }
+            }
+          ],
+          "rationale": "Independent authored geometry defect."
+        }
+      ]
+    },
+    "21b-internal-overflow": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "21c-scrollbar-gutter": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "21d-platform-scrollbar": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "22-dense-candidates": {
+      "desktop-1440": [
+        {
+          "id": "22-dense-candidates:text-clipping",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "text-clipping",
+                "content-clipped",
+                "scroll-container-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case22-clipped"
+              }
+            }
+          ],
+          "rationale": "Independent authored geometry defect."
+        }
+      ],
+      "mobile-390": [
+        {
+          "id": "22-dense-candidates:text-clipping",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "text-clipping",
+                "content-clipped",
+                "scroll-container-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case22-clipped"
+              }
+            }
+          ],
+          "rationale": "Independent authored geometry defect."
+        }
+      ]
+    },
+    "23-internal-scroll-coverage": {
+      "desktop-1440": [],
+      "mobile-390": []
+    }
+  }
+}

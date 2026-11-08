@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>05 固定高度裁切多行内容</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:720px}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  /* 缺陷：固定高度 + overflow:hidden，多行关键内容被纵向截断，且没有省略号或滚动入口 */
+  #case05-summary{height:44px;padding:8px;overflow:hidden;background:#f8fafc;border:1px solid #d5d9e0;font:15px/1.5 inherit}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 data-testid="case05-title">固定高度裁切多行说明</h1>
+  <p class="note" data-testid="case05-note">说明：退款说明本应完整展示四到五行，但容器高度固定为 72px 且隐藏溢出，后半段内容不可见也没有展开入口。</p>
+  <div id="case05-summary" data-testid="case05-summary">退款将在审核通过后原路退回，到账时间取决于发卡行处理速度，通常为一到三个工作日。若超过五个工作日仍未到账，请携带订单号联系在线客服核对交易流水。节假日期间银行处理时效可能延后，建议提前预留时间。</div>
+</main>
+</body>
+</html>

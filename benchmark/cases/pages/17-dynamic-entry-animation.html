@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>17 入场动画期间暂时越界</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:100%}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  /* 缺陷（临时）：入场动画从左侧 -160px 滑入，动画 800ms 后停在视口内。
+     采用向左滑入而不是向右：移动端仿真下向右的临时溢出会永久放宽布局视口
+     （autosize），那样最终状态就不再是“正常布局”。 */
+  @keyframes case17-enter{from{transform:translateX(-160px)}to{transform:translateX(0)}}
+  #case17-banner{width:min(320px,100%);padding:12px;background:#eef2f7;border:1px solid #d5d9e0;
+    animation:case17-enter 800ms cubic-bezier(.2,.7,.2,1) both}
+  #case17-body{margin:16px 0 0}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 data-testid="case17-title">入场动画结束后布局正常</h1>
+  <p class="note" data-testid="case17-note">说明：通知横幅用 800ms 的入场动画从左侧滑入，动画期间左侧暂时越界，结束后完全位于视口内，不应留下越界结论。</p>
+  <div id="case17-banner" data-testid="case17-banner">新版本已发布：支持导出订单报表，可在设置中开启。</div>
+  <p id="case17-body" data-testid="case17-body">页面正文在动画期间不移动，动画结束后横幅与正文都完整可见。</p>
+</main>
+<script>
+(function () {
+  window.__case17 = { animationsAtLoad: document.getAnimations().length, settledAt: null };
+  var banner = document.getElementById('case17-banner');
+  var animation = banner.getAnimations()[0];
+  if (animation) {
+    animation.finished.then(function () {
+      window.__case17.settledAt = Math.round(performance.now());
+      document.documentElement.setAttribute('data-fixture-ready', '1');
+    }).catch(function () {
+      document.documentElement.setAttribute('data-fixture-ready', '1');
+    });
+  } else {
+    document.documentElement.setAttribute('data-fixture-ready', '1');
+  }
+})();
+</script>
+</body>
+</html>

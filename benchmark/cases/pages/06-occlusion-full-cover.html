@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>06 覆盖层完整遮挡按钮</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:100%}
+  /* 覆盖层固定在左上角，完整覆盖下方关键按钮 */
+  #case06-cover{position:fixed;left:0;top:0;width:260px;height:120px;background:#111827;color:#f9fafb;z-index:5;
+    display:flex;align-items:center;justify-content:center;font-size:14px}
+  .spacer{height:96px}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  #case06-action{display:block;width:220px;height:44px;margin:0;font:inherit;border:1px solid #94a3b8;background:#fff}
+</style>
+</head>
+<body>
+<div id="case06-cover" data-testid="case06-cover">统计横幅覆盖在页面之上</div>
+<main class="page">
+  <button id="case06-action" type="button" data-testid="case06-action">确认支付</button>
+  <div class="spacer" aria-hidden="true"></div>
+  <h1 data-testid="case06-title">关键按钮被覆盖层完整遮住</h1>
+  <p class="note" data-testid="case06-note">说明：固定在左上角的横幅覆盖了下方的支付按钮，采样点应命中覆盖元素而不是按钮本身。</p>
+  <p>页面其余内容正常显示，覆盖层只在左上角区域。</p>
+</main>
+</body>
+</html>

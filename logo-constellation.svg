@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 1024 1024"><title>Logo constellation</title><g fill="none" stroke="#48E0DD" stroke-opacity="0.58" stroke-width="1.5" stroke-linejoin="round">
+<polygon points="245,315 560,180 680,235 355,390 355,665 600,765 710,720 710,810 565,870 245,745 240,700 240,350"/>
+<polygon points="445,395 610,320 665,320 780,435 780,630 755,680 550,680 550,590 670,590 670,435 445,435"/>
+</g><g fill="#48E0DD">
+<circle cx="245" cy="315" r="4"/>
+<circle cx="560" cy="180" r="4.5"/>
+<circle cx="680" cy="235" r="3.8"/>
+<circle cx="355" cy="390" r="4.2"/>
+<circle cx="355" cy="665" r="4"/>
+<circle cx="600" cy="765" r="4.5"/>
+<circle cx="710" cy="720" r="3.8"/>
+<circle cx="710" cy="810" r="4.2"/>
+<circle cx="565" cy="870" r="4"/>
+<circle cx="245" cy="745" r="4.5"/>
+<circle cx="240" cy="700" r="3.8"/>
+<circle cx="240" cy="350" r="4.2"/>
+<circle cx="445" cy="395" r="4"/>
+<circle cx="610" cy="320" r="4.5"/>
+<circle cx="665" cy="320" r="3.8"/>
+<circle cx="780" cy="435" r="4.2"/>
+<circle cx="780" cy="630" r="4"/>
+<circle cx="755" cy="680" r="4.5"/>
+<circle cx="550" cy="680" r="3.8"/>
+<circle cx="550" cy="590" r="4.2"/>
+<circle cx="670" cy="590" r="4"/>
+<circle cx="670" cy="435" r="4.5"/>
+<circle cx="445" cy="435" r="3.8"/>
+</g></svg>

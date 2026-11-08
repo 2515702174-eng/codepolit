@@ -1,0 +1,12 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body { margin:0 } #late { width:1800px;height:100px;animation:enter 1.8s both }
+@keyframes enter { from {transform:translateX(600px)} to {transform:translateX(0)} }
+</style>
+<div id="late">Loading</div>
+<script>
+setTimeout(() => {
+  document.querySelector('#late').style.width = 'auto';
+  document.querySelector('#late').textContent = 'Ready';
+}, 1100);
+</script>

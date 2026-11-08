@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>15 图片延迟返回引起布局位移</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:640px}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  #case15-figure{margin:0 0 16px;max-width:100%}
+  /* 图片不预留尺寸，由服务端延迟 900ms 返回后改变高度 */
+  #case15-image{display:block;max-width:100%;height:auto}
+  #case15-caption{margin:0;font-size:13px;color:#4b5563}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 data-testid="case15-title">图片延迟返回后布局变化</h1>
+  <p class="note" data-testid="case15-note">说明：主图没有预留宽高，约 900ms 后由本地服务返回并撑开高度，下方内容随之移动；最终布局仍在视口内。</p>
+  <figure id="case15-figure">
+    <img id="case15-image" data-testid="case15-image" src="/assets/shift-image.png" alt="商品示意图">
+    <figcaption id="case15-caption">商品示意图：本地资源，延迟返回。</figcaption>
+  </figure>
+  <p id="case15-below" data-testid="case15-below">这段文字在图片加载完成后会被下推，用于观察布局偏移。</p>
+</main>
+<script>
+(function () {
+  window.__case15 = { loadedAt: null };
+  var image = document.getElementById('case15-image');
+  image.addEventListener('load', function () {
+    window.__case15.loadedAt = Math.round(performance.now());
+    window.__case15.naturalWidth = image.naturalWidth;
+    window.__case15.naturalHeight = image.naturalHeight;
+    document.documentElement.setAttribute('data-fixture-ready', '1');
+  });
+})();
+</script>
+</body>
+</html>

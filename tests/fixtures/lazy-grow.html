@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lazily grown page</title><style>
+body{margin:0;font:16px sans-serif}main{padding:24px}
+#bottom{height:1800px;background:#eee}
+</style><main><h1>Grows after first paint</h1><div id="bottom">Loading</div></main>
+<script>
+setTimeout(() => {
+  const block = document.createElement('div');
+  block.id = 'late-bottom';
+  block.style.cssText = 'height:1600px;margin-top:40px;background:#ccc';
+  document.body.appendChild(block);
+}, 800);
+</script></html>

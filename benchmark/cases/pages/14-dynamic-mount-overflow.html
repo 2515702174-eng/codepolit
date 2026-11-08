@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>14 延迟挂载后产生横向溢出</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:100%}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  #case14-slot{max-width:100%}
+  /* 缺陷：延迟挂载的面板宽度固定 520px，手机视口挂载后撑开页面 */
+  #case14-panel{width:520px;padding:12px;border:1px solid #d5d9e0;background:#eef2f7}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 data-testid="case14-title">延迟挂载后出现横向溢出</h1>
+  <p class="note" data-testid="case14-note">说明：初始页面正常，约 700ms 后挂载一个固定宽度 520px 的面板；手机视口在挂载后出现真实横向滚动。</p>
+  <div id="case14-slot" data-testid="case14-slot">
+    <p id="case14-placeholder">正在加载结算面板…</p>
+  </div>
+</main>
+<script>
+(function () {
+  window.__case14 = { mounted: false, mountedAt: null };
+  setTimeout(function () {
+    var slot = document.getElementById('case14-slot');
+    var panel = document.createElement('div');
+    panel.id = 'case14-panel';
+    panel.setAttribute('data-testid', 'case14-panel');
+    panel.textContent = '结算面板：运费与优惠明细在此展示。';
+    slot.replaceChildren(panel);
+    window.__case14.mounted = true;
+    window.__case14.mountedAt = Math.round(performance.now());
+    document.documentElement.setAttribute('data-fixture-ready', '1');
+  }, 700);
+})();
+</script>
+</body>
+</html>

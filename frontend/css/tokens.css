@@ -1,0 +1,125 @@
+/* ==========================================================================
+   CodePilot Frontend Inspector — 石墨工作台与纸色审查单
+   主色：ink #05030F / slate #2A313D / steel #3E62AD / indigo #414B9E
+         cyan #70F3FF（主强调）/ lilac #9792CB（仅 AI 相关）
+   主操作保留青色；状态标签保持低饱和、无圆点和光晕。
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+
+  /* ---- 用户指定色板 ---- */
+  --ink: #05030f;
+  --slate: #2a313d;
+  --steel: #3e62ad;
+  --indigo: #414b9e;
+  --cyan: #70f3ff;
+  --lilac: #9792cb;
+
+  /* ---- 主背景与抬升面 ---- */
+  --bg: #18232d;
+  --bg-elev: #222e38;
+  --surface: #2a3742;
+  --surface-2: #33424e;
+  --surface-3: #3b4b58;
+  --sidebar-bg: #142129;
+  --topbar-bg: #192732;
+  --border: #465866;
+  --border-strong: #718693;
+
+  /* ---- 文字 ---- */
+  --text: #f4f2e9;
+  --text-2: #d8e0e5;
+  --text-3: #aebdc7;
+  --muted: #9cabb5;
+  --icon-highlight: #b8ccd4;
+
+  /* ---- 主强调：青蓝色，用于主操作与焦点 ---- */
+  --accent: #95ded3;
+  --accent-strong: #b1e9df;
+  --accent-ink: #182c25;
+  --accent-soft: rgba(149, 222, 211, 0.10);
+  --accent-line: rgba(149, 222, 211, 0.45);
+
+  /* ---- AI 相关：紫色仅少量使用（修复建议块 / AI 徽章） ---- */
+  --ai: #9792cb;
+  --ai-soft: rgba(151, 146, 203, 0.12);
+  --ai-line: rgba(151, 146, 203, 0.55);
+
+  /* ---- 状态色 ---- */
+  --ok: #a3d4bd;
+  --ok-soft: rgba(134, 183, 174, 0.09);
+  --warn: #e3c78c;
+  --warn-soft: rgba(199, 175, 124, 0.09);
+  --danger: #edb2aa;
+  --danger-soft: rgba(204, 144, 150, 0.09);
+  --info: #b7d6cd;
+  --info-soft: rgba(155, 174, 196, 0.08);
+
+  /* ---- 严重程度 ---- */
+  --sev-critical: #edb2aa;
+  --sev-high: #e5ba94;
+  --sev-medium: #e3c78c;
+  --sev-low: #c3cdb8;
+
+  /* ---- 代码 ---- */
+  --code-bg: #101c24;
+  --code-del-bg: rgba(240, 106, 106, 0.10);
+  --code-add-bg: rgba(67, 190, 190, 0.10);
+  --code-hunk: #8c9bb0;
+
+  /* ---- 阴影：克制，只用一层 ---- */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.40), 0 10px 28px rgba(0, 0, 0, 0.20);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.45), 0 18px 48px rgba(0, 0, 0, 0.30);
+
+  /* ---- 字体 ---- */
+  --font-sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei",
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas,
+    "Liberation Mono", Menlo, monospace;
+  /* 标题用设计感字体：优先本地衬线（中文宋体/思源宋体），避免整页单一模板感 */
+  --font-display: "Noto Serif SC", "STSong", "SimSun", "Songti SC", "STKaiti", "KaiTi",
+    Georgia, "Times New Roman", serif;
+  --fs-100: 12px;
+  --fs-200: 13px;
+  --fs-300: 14px;
+  --fs-400: 15px;
+  --fs-500: 16px;
+  --fs-600: 18px;
+  --fs-700: 24px;
+  --fs-800: 28px;
+  --lh: 1.6;
+
+  /* ---- 间距（4 的倍数） ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+
+  /* ---- 圆角：适度，避免统一大圆角 ---- */
+  --r-1: 4px;
+  --r-2: 6px;
+  --r-3: 5px;
+  --r-4: 12px;
+
+  /* ---- 布局 ---- */
+  --sidebar-w: 236px;
+  --topbar-h: 56px;
+  --content-max: 1360px;
+  --content-pad: 28px;
+
+  /* ---- 动效：短促、克制；每页仅一个编排时刻 ---- */
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --t-fast: 120ms;
+  --t: 180ms;
+
+  /* ---- 层级 ---- */
+  --z-topbar: 20;
+  --z-overlay: 30;
+  --z-drawer: 40;
+  --z-toast: 60;
+  --z-skip: 70;
+}

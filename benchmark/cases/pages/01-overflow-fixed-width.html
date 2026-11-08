@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>01 固定宽度容器横向溢出</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:100%}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563;max-width:100%}
+  /* 缺陷：固定宽度面板，手机视口无法容纳 */
+  #case01-wide-panel{width:900px;padding:16px;background:#eef2f7;border:1px solid #d5d9e0}
+  #case01-wide-panel p{margin:0 0 12px}
+  #case01-action{height:40px;padding:0 16px;font:inherit;border:1px solid #94a3b8;background:#fff}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 data-testid="case01-title">固定宽度面板导致手机横向溢出</h1>
+  <p class="note" data-testid="case01-note">说明：面板宽度固定为 900px。桌面视口可以容纳，手机 390px 视口会被撑开并出现横向滚动。</p>
+  <div id="case01-wide-panel" data-testid="case01-panel">
+    <p>固定宽度内容区域，宽度不会随视口收缩。</p>
+    <button id="case01-action" type="button" data-testid="case01-action">查看详情</button>
+  </div>
+</main>
+</body>
+</html>

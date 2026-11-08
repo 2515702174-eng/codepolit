@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>10 关闭状态的抽屉菜单</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:100%}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  /* 合法反例：抽屉关闭时整体位于视口左侧之外 */
+  #case10-drawer{position:fixed;left:0;top:0;bottom:0;width:260px;max-width:80%;background:#111827;color:#f9fafb;
+    padding:16px;transform:translateX(-100%)}
+  #case10-drawer a{display:block;color:#f9fafb;padding:8px 0;text-decoration:none}
+  #case10-open{height:40px;padding:0 16px;font:inherit;border:1px solid #94a3b8;background:#fff}
+</style>
+</head>
+<body>
+<nav id="case10-drawer" data-testid="case10-drawer" aria-label="分类菜单" aria-hidden="true">
+  <a href="#all" tabindex="-1">全部商品</a>
+  <a href="#new" tabindex="-1">新品上架</a>
+  <a href="#sale" tabindex="-1">限时特惠</a>
+</nav>
+<main class="page">
+  <h1 data-testid="case10-title">关闭状态的抽屉菜单位于视口外</h1>
+  <p class="note" data-testid="case10-note">说明：抽屉默认关闭，通过 transform 移到视口左侧之外，不应被判定为越界或遮挡。</p>
+  <button id="case10-open" type="button" data-testid="case10-open">打开分类</button>
+  <p>页面主体内容保持在视口内，宽度随视口自适应。</p>
+</main>
+</body>
+</html>

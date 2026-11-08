@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>11 合法省略号与多行截断</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:640px}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  h2{font-size:16px;margin:16px 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  /* 合法反例一：单行省略号 */
+  #case11-single{width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f8fafc;border:1px solid #d5d9e0;padding:6px}
+  /* 合法反例二：多行 line-clamp */
+  #case11-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+    background:#f8fafc;border:1px solid #d5d9e0;padding:8px;font-size:15px;line-height:1.5}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 data-testid="case11-title">合法省略与多行截断</h1>
+  <p class="note" data-testid="case11-note">说明：两处都提供了明确的截断方式（单行省略号 / 多行 line-clamp），属于有意设计，不应被判定为内容丢失。</p>
+  <h2>单行省略</h2>
+  <div id="case11-single" data-testid="case11-single">这是一个很长的商品标题，应该在容器宽度内单行显示并以省略号结束</div>
+  <h2>多行截断</h2>
+  <p id="case11-clamp" data-testid="case11-clamp">这段商品简介在列表页最多展示两行，超出部分以省略号收尾。用户可以在详情页查看完整介绍，因此列表页的截断是有意设计，而不是内容被裁切丢失。材质说明、使用方法与注意事项都在详情页中完整给出，列表页只需要让用户快速判断是否相关。</p>
+</main>
+</body>
+</html>

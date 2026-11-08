@@ -1,0 +1,15 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+node_modules/
+.taste-skill/
+data/
+test-results/
+*.pyc
+# 本地测试、基准运行产物与开发环境不提交
+benchmark/tmp/
+.upload-test*/
+benchmark/results/
+.test-run*/
+.idea/

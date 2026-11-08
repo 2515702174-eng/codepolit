@@ -1,0 +1,948 @@
+{
+  "manifestVersion": "1.0.0",
+  "benchmark": "codepilot-web-layout-v1",
+  "created": "2026-10-26",
+  "strategy": "current",
+  "strategyNotes": "首版只评估当前产品策略（ScanManager + page_stability.js 的 6000/1500ms 初始预算与 3000/600 滚动预算）。manifest 保留 strategy 字段，后续固定等待基线可并列评估。",
+  "checks": ["text-clipping", "media-sizing", "resource-failures", "scroll-anomaly", "box-model", "table-overflow", "click-target", "motion-focus"],
+  "viewports": ["desktop-1440", "mobile-390"],
+  "grading": {
+    "matchKeys": ["ruleId", "target", "viewport", "reliability"],
+    "targetKinds": {
+      "document": "页面级发现，selector 为 html、rootCause 为 document-overflow；不与任何元素选择器匹配。",
+      "selector": "元素级发现，直接比较 finding.selector 与标注选择器（全部目标元素都带稳定 id）。",
+      "any": "只用于 forbidden/allowed_clues 的通配目标。"
+    },
+    "reliability": "只有 actual.reliability 落在 expected.allowedReliability 里才算命中。定位于正确目标但等级不在允许范围时记为 level_error，并计入严格统计的 FN，不再重复计为 FP。",
+    "severity": "严重度只记录、不参与命中判定（它是影响判断，不是检出判断）。",
+    "viewportEvidence": "跨视口合并后的发现通过 affectedViewports（缺失时回退 finding.viewport.id）判断该视口是否被覆盖；evidence.perViewport 只作为附加证据保存。"
+  },
+  "geometryTolerance": {
+    "px": 2,
+    "rationale": "与 backend/rules.py 的规则容差一致：getBoundingClientRect / scrollWidth 在不同缩放与亚像素取整下存在 1–2px 抖动，2px 以内不构成可判定差异。fixture 前提检查同样使用 2px，除非单项另有说明。"
+  },
+  "cases": [
+    {
+      "case_id": "01-overflow-fixed-width",
+      "order": 1,
+      "title": "固定宽度容器在手机产生页面横向溢出",
+      "category": "defect",
+      "mechanism": "页面级横向溢出（固定宽度）",
+      "description": "面板固定 900px，桌面 1440 可容纳，手机 390 被撑开并出现整页横向滚动。",
+      "file": "pages/01-overflow-fixed-width.html",
+      "manifestNotes": "页面级溢出必须以文档为目标匹配，不能要求匹配 #case01-wide-panel。",
+      "manualReview": "确认固定宽度是缺陷而非有意设计（页面没有任何横向滚动容器或设计说明）。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "桌面视口必须能容纳 900px 面板"},
+            {"id": "panel-width", "kind": "element_rect_px", "selector": "#case01-wide-panel", "field": "width", "op": ">=", "value": 898, "reason": "缺陷面板确实固定为 900px（2px 量化容差）"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "桌面视口不存在任何布局缺陷"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1, "warningsAbsent": ["未稳定", "无法滚动"]}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "page-overflow", "kind": "page_overflow_min_px", "minPx": 400, "reason": "900px 面板在 390px 视口下应产生约 510px 横向溢出"},
+            {"id": "panel-width", "kind": "element_rect_px", "selector": "#case01-wide-panel", "field": "width", "op": ">=", "value": 898, "reason": "面板宽度确实为 900px"}
+          ],
+          "expectedFindings": [
+            {"id": "page-scroll", "ruleIds": ["page-horizontal-overflow"], "target": {"kind": "document"},
+             "allowedReliability": ["confirmed"], "rationale": "页面出现整页横向滚动是本场景的核心机制"}
+          ],
+          "forbiddenFindings": [],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "02-overflow-content-box",
+      "order": 2,
+      "title": "width:100% 加 padding/border 在 content-box 下溢出",
+      "category": "defect",
+      "mechanism": "盒模型计算错误（content-box + 100% 宽度）",
+      "description": "输入框使用 content-box，宽度 100% 之外还要加上左右各 20px 内边距与 2px 边框，实际宽度超出父容器；手机视口同时产生整页横向溢出。",
+      "file": "pages/02-overflow-content-box.html",
+      "manifestNotes": "同一根因在两个视口产生两类发现：桌面只有盒模型越界，手机同时触发页面级溢出与盒模型越界。",
+      "manualReview": "确认输入框没有其他容器吸收这 44px 溢出（表单本身没有内边距补偿）。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "content-box", "kind": "computed_style_equals", "selector": "#case02-field", "property": "box-sizing", "value": "content-box", "reason": "缺陷前提是 content-box"},
+            {"id": "overflow-parent", "kind": "element_exceeds_parent_px", "selector": "#case02-field", "minPx": 40, "reason": "padding 40px + border 4px 应使实际宽度超出父容器约 44px"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "桌面 1440 仍能容纳，不产生整页滚动"}
+          ],
+          "expectedFindings": [
+            {"id": "box-model", "ruleIds": ["box-model-overflow"], "target": {"kind": "selector", "selector": "#case02-field"},
+             "allowedReliability": ["confirmed"], "rationale": "表单控件实际边界超过父容器，是盒模型规则的目标场景"}
+          ],
+          "forbiddenFindings": [],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "content-box", "kind": "computed_style_equals", "selector": "#case02-field", "property": "box-sizing", "value": "content-box", "reason": "缺陷前提是 content-box"},
+            {"id": "overflow-parent", "kind": "element_exceeds_parent_px", "selector": "#case02-field", "minPx": 40, "reason": "padding 40px + border 4px 应使实际宽度超出父容器约 44px"},
+            {"id": "page-overflow", "kind": "page_overflow_min_px", "minPx": 12, "reason": "手机视口下同一根因升级为整页横向滚动"}
+          ],
+          "expectedFindings": [
+            {"id": "page-scroll", "ruleIds": ["page-horizontal-overflow"], "target": {"kind": "document"},
+             "allowedReliability": ["confirmed"], "rationale": "固定 44px 额外宽度使 390px 视口产生整页横向滚动"},
+            {"id": "box-model", "ruleIds": ["box-model-overflow"], "target": {"kind": "selector", "selector": "#case02-field"},
+             "allowedReliability": ["confirmed"], "rationale": "同一根因的元素级证据，规则仍应给出盒模型越界"}
+          ],
+          "forbiddenFindings": [],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "03-overflow-nowrap",
+      "order": 3,
+      "title": "不可换行长文本撑开布局",
+      "category": "defect",
+      "mechanism": "页面级横向溢出（nowrap 长 token）",
+      "description": "订单号是一段没有断点的长串，white-space:nowrap 使其无法换行，手机视口被撑开。",
+      "file": "pages/03-overflow-nowrap.html",
+      "manifestNotes": "长 token 元素自身不会被判定为文本裁切（它把自己撑开了），因此不标注 text-clipping。",
+      "manualReview": "确认该订单号需要完整展示、也不在可横向滚动的容器内。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "桌面 1440 可容纳该长串"},
+            {"id": "nowrap", "kind": "computed_style_equals", "selector": "#case03-token", "property": "white-space", "value": "nowrap", "reason": "缺陷前提是不换行"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "桌面视口不存在布局缺陷"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "page-overflow", "kind": "page_overflow_min_px", "minPx": 100, "reason": "长串宽度应明显超过 390px 视口"},
+            {"id": "nowrap", "kind": "computed_style_equals", "selector": "#case03-token", "property": "white-space", "value": "nowrap", "reason": "缺陷前提是不换行"}
+          ],
+          "expectedFindings": [
+            {"id": "page-scroll", "ruleIds": ["page-horizontal-overflow"], "target": {"kind": "document"},
+             "allowedReliability": ["confirmed"], "rationale": "整页被不可换行文本撑开，属于页面级横向溢出"}
+          ],
+          "forbiddenFindings": [],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "04-clipping-button-text",
+      "order": 4,
+      "title": "按钮文字被固定尺寸与 overflow:hidden 裁切",
+      "category": "defect",
+      "mechanism": "横向内容裁切（固定宽度 + nowrap + overflow:hidden）",
+      "description": "按钮宽度固定 132px，文案不能换行且溢出被隐藏，关键动作词不可见。",
+      "file": "pages/04-clipping-button-text.html",
+      "manifestNotes": "当前实现里 content-clipped（suspected）与 text-clipping（confirmed）会同时命中同一根因；本标注把两者都视为对同一缺陷的检出，第二个命中计入 duplicate，而 scroll-container-clipping 记为允许线索。",
+      "manualReview": "确认文案没有被设计成有意省略（没有 text-overflow:ellipsis，也没有展开入口）。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "button-clipped", "kind": "element_clip_px", "selector": "#case04-button", "axis": "horizontal", "minPx": 60, "reason": "scrollWidth 明显大于 clientWidth 才能证明文字被裁切"},
+            {"id": "overflow-hidden", "kind": "computed_style_in", "selector": "#case04-button", "property": "overflow-x", "values": ["hidden", "clip"], "reason": "裁切前提是 overflow 为 hidden/clip"},
+            {"id": "no-ellipsis", "kind": "computed_style_equals", "selector": "#case04-button", "property": "text-overflow", "value": "clip", "reason": "有意省略不属于本缺陷"}
+          ],
+          "expectedFindings": [
+            {"id": "button-text-cut", "ruleIds": ["content-clipped", "text-clipping"], "target": {"kind": "selector", "selector": "#case04-button"},
+             "allowedReliability": ["suspected", "confirmed"], "rationale": "两条规则都描述“按钮文字被裁切”这一根因；content-clipped 在本实现中最高只能是 suspected"}
+          ],
+          "forbiddenFindings": [],
+          "allowedClues": [
+            {"ruleIds": ["scroll-container-clipping"], "target": {"kind": "selector", "selector": "#case04-button"}, "maxReliability": "suspected",
+             "reason": "同一根因在“不可访问内容”规则下的重叠命中，不额外计为独立缺陷"}
+          ],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "button-clipped", "kind": "element_clip_px", "selector": "#case04-button", "axis": "horizontal", "minPx": 60, "reason": "scrollWidth 明显大于 clientWidth 才能证明文字被裁切"},
+            {"id": "overflow-hidden", "kind": "computed_style_in", "selector": "#case04-button", "property": "overflow-x", "values": ["hidden", "clip"], "reason": "裁切前提是 overflow 为 hidden/clip"},
+            {"id": "no-ellipsis", "kind": "computed_style_equals", "selector": "#case04-button", "property": "text-overflow", "value": "clip", "reason": "有意省略不属于本缺陷"}
+          ],
+          "expectedFindings": [
+            {"id": "button-text-cut", "ruleIds": ["content-clipped", "text-clipping"], "target": {"kind": "selector", "selector": "#case04-button"},
+             "allowedReliability": ["suspected", "confirmed"], "rationale": "两条规则都描述“按钮文字被裁切”这一根因；content-clipped 在本实现中最高只能是 suspected"}
+          ],
+          "forbiddenFindings": [],
+          "allowedClues": [
+            {"ruleIds": ["scroll-container-clipping"], "target": {"kind": "selector", "selector": "#case04-button"}, "maxReliability": "suspected",
+             "reason": "同一根因在“不可访问内容”规则下的重叠命中，不额外计为独立缺陷"}
+          ],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "05-clipping-multiline",
+      "order": 5,
+      "title": "固定高度容器裁切多行重要内容",
+      "category": "defect",
+      "mechanism": "纵向内容裁切（固定高度 + overflow:hidden，无省略与滚动入口）",
+      "description": "退款说明本应完整展示四到五行，但容器高度固定 72px 且隐藏溢出，后半段不可见也没有展开入口。",
+      "file": "pages/05-clipping-multiline.html",
+      "manifestNotes": "纵向裁切由 text-clipping 的纵向分支表达；scroll-container-clipping 的重叠命中记为允许线索。",
+      "manualReview": "确认该说明属于关键条款，页面没有其他入口可以查看完整内容。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "vertical-clip", "kind": "element_clip_px", "selector": "#case05-summary", "axis": "vertical", "minPx": 20, "reason": "scrollHeight 必须明显大于 clientHeight"},
+            {"id": "overflow-hidden", "kind": "computed_style_in", "selector": "#case05-summary", "property": "overflow-y", "values": ["hidden", "clip"], "reason": "裁切前提是纵向 overflow 为 hidden/clip"},
+            {"id": "no-clamp", "kind": "computed_style_equals", "selector": "#case05-summary", "property": "-webkit-line-clamp", "value": "none", "reason": "有意 line-clamp 不属于本缺陷"}
+          ],
+          "expectedFindings": [
+            {"id": "text-cut", "ruleIds": ["text-clipping"], "target": {"kind": "selector", "selector": "#case05-summary"},
+             "allowedReliability": ["confirmed", "suspected"], "rationale": "文本实际尺寸超过可见区域，纵向裁切属于该规则的直接范围"}
+          ],
+          "forbiddenFindings": [],
+          "allowedClues": [
+            {"ruleIds": ["scroll-container-clipping"], "target": {"kind": "selector", "selector": "#case05-summary"}, "maxReliability": "suspected",
+             "reason": "同一根因在“不可访问内容”规则下的重叠命中"}
+          ],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "vertical-clip", "kind": "element_clip_px", "selector": "#case05-summary", "axis": "vertical", "minPx": 20, "reason": "scrollHeight 必须明显大于 clientHeight"},
+            {"id": "overflow-hidden", "kind": "computed_style_in", "selector": "#case05-summary", "property": "overflow-y", "values": ["hidden", "clip"], "reason": "裁切前提是纵向 overflow 为 hidden/clip"},
+            {"id": "no-clamp", "kind": "computed_style_equals", "selector": "#case05-summary", "property": "-webkit-line-clamp", "value": "none", "reason": "有意 line-clamp 不属于本缺陷"}
+          ],
+          "expectedFindings": [
+            {"id": "text-cut", "ruleIds": ["text-clipping"], "target": {"kind": "selector", "selector": "#case05-summary"},
+             "allowedReliability": ["confirmed", "suspected"], "rationale": "文本实际尺寸超过可见区域，纵向裁切属于该规则的直接范围"}
+          ],
+          "forbiddenFindings": [],
+          "allowedClues": [
+            {"ruleIds": ["scroll-container-clipping"], "target": {"kind": "selector", "selector": "#case05-summary"}, "maxReliability": "suspected",
+             "reason": "同一根因在“不可访问内容”规则下的重叠命中"}
+          ],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "06-occlusion-full-cover",
+      "order": 6,
+      "title": "覆盖层完整遮住关键按钮",
+      "category": "defect",
+      "mechanism": "遮挡（五个采样点全部命中同一覆盖元素）",
+      "description": "固定横幅完整覆盖支付按钮，符合现有遮挡采样规则（5 个可见点全部命中覆盖元素）。",
+      "file": "pages/06-occlusion-full-cover.html",
+      "manifestNotes": "现有 occlusion 规则最高只能给出 suspected，因此允许等级必须包含 suspected。",
+      "manualReview": "确认该覆盖不是页面设计的一部分（没有 dialog/aria-modal 语义，也没有关闭入口）。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "covered", "kind": "covered_points", "target": "#case06-action", "cover": "#case06-cover", "reason": "独立用 elementFromPoint 验证五个采样点都命中覆盖元素"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "本场景只考察遮挡，不应同时产生横向溢出"}
+          ],
+          "expectedFindings": [
+            {"id": "occluded", "ruleIds": ["occlusion"], "target": {"kind": "selector", "selector": "#case06-action"},
+             "allowedReliability": ["suspected", "confirmed"], "rationale": "关键可交互元素被完整覆盖"}
+          ],
+          "forbiddenFindings": [],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "covered", "kind": "covered_points", "target": "#case06-action", "cover": "#case06-cover", "reason": "独立用 elementFromPoint 验证五个采样点都命中覆盖元素"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "本场景只考察遮挡，不应同时产生横向溢出"}
+          ],
+          "expectedFindings": [
+            {"id": "occluded", "ruleIds": ["occlusion"], "target": {"kind": "selector", "selector": "#case06-action"},
+             "allowedReliability": ["suspected", "confirmed"], "rationale": "关键可交互元素被完整覆盖"}
+          ],
+          "forbiddenFindings": [],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "07-healthy-responsive",
+      "order": 7,
+      "title": "正常响应式页面（无缺陷基线）",
+      "category": "legit",
+      "mechanism": "无缺陷基线",
+      "description": "网格卡片 + 弹性导航 + 短摘要，两个视口都应当完全没有几何问题。",
+      "file": "pages/07-healthy-responsive.html",
+      "manifestNotes": "合法基线：任何发现都算误报，用于度量误报率。",
+      "manualReview": "确认页面没有任何有意裁切、滚动容器或弹层。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "健康页面不得横向溢出"},
+            {"id": "content-present", "kind": "element_exists", "selector": "[data-testid=\"case07-card-1\"]", "reason": "页面内容确实渲染"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "健康基线不应出现任何发现"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "健康页面不得横向溢出"},
+            {"id": "content-present", "kind": "element_exists", "selector": "[data-testid=\"case07-card-1\"]", "reason": "页面内容确实渲染"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "健康基线不应出现任何发现"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "08-valid-scroll-table",
+      "order": 8,
+      "title": "宽表格位于可用的横向滚动容器内",
+      "category": "legit",
+      "mechanism": "合法横向滚动容器",
+      "description": "表格最小宽度 720px，外层容器 overflow-x:auto；窄视口可横向滚动查看，属于合法布局。",
+      "file": "pages/08-valid-scroll-table.html",
+      "manifestNotes": "合法反例：容器内确实存在滚动，但这是用户可访问的方式，不是缺陷。",
+      "manualReview": "确认滚动容器可以通过触摸/键盘滚动（原生 overflow-x:auto，没有 pointer-events 拦截）。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "表格不得撑开整页"},
+            {"id": "table-fits", "kind": "element_clip_px_max", "selector": "#case08-scroll", "axis": "horizontal", "maxPx": 2, "reason": "桌面容器可容纳 720px 表格，不产生内部滚动"},
+            {"id": "container-auto", "kind": "computed_style_in", "selector": "#case08-scroll", "property": "overflow-x", "values": ["auto", "scroll"], "reason": "合法滚动容器的前提"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "合法滚动容器不应产生发现"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "滚动容器内部溢出不得升级为整页溢出"},
+            {"id": "container-scrolls", "kind": "element_clip_px", "selector": "#case08-scroll", "axis": "horizontal", "minPx": 200, "reason": "窄视口下容器确实产生内部横向滚动，符合违法/合法的关键差别"},
+            {"id": "container-auto", "kind": "computed_style_in", "selector": "#case08-scroll", "property": "overflow-x", "values": ["auto", "scroll"], "reason": "合法滚动容器的前提"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "合法滚动容器不应产生发现"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "09-valid-carousel-clip",
+      "order": 9,
+      "title": "轮播容器有意裁切相邻卡片",
+      "category": "legit",
+      "mechanism": "合法裁切（overflow:hidden 轮播轨道）",
+      "description": "轮播轨道 overflow:hidden，只有当前卡片完整可见，相邻卡片被有意裁切。",
+      "file": "pages/09-valid-carousel-clip.html",
+      "manifestNotes": "合法反例：裁切是设计意图，规则不应报 content-clipped / scroll-container-clipping。",
+      "manualReview": "确认存在上一张/下一张控件，被裁切的相邻卡片可以通过控件访问（截图里能看到控件组）。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "carousel-hidden", "kind": "computed_style_in", "selector": "#case09-carousel", "property": "overflow-x", "values": ["hidden", "clip"], "reason": "有意裁切的前提"},
+            {"id": "carousel-clips", "kind": "element_clip_px", "selector": "#case09-carousel", "axis": "horizontal", "minPx": 100, "reason": "轨道宽度确实超过容器，相邻卡片被裁切"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "裁切容器不得撑开整页"},
+            {"id": "controls-present", "kind": "element_exists", "selector": "#case09-controls", "reason": "存在访问相邻卡片的控件"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "有意裁切不应产生发现"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "carousel-hidden", "kind": "computed_style_in", "selector": "#case09-carousel", "property": "overflow-x", "values": ["hidden", "clip"], "reason": "有意裁切的前提"},
+            {"id": "carousel-clips", "kind": "element_clip_px", "selector": "#case09-carousel", "axis": "horizontal", "minPx": 100, "reason": "轨道宽度确实超过容器，相邻卡片被裁切"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "裁切容器不得撑开整页"},
+            {"id": "controls-present", "kind": "element_exists", "selector": "#case09-controls", "reason": "存在访问相邻卡片的控件"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "有意裁切不应产生发现"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "10-valid-offscreen-drawer",
+      "order": 10,
+      "title": "关闭状态的抽屉菜单位于视口外",
+      "category": "legit",
+      "mechanism": "合法离屏元素",
+      "description": "抽屉通过 transform 移到视口左侧之外；元素完全离屏，不属于越界缺陷。",
+      "file": "pages/10-valid-offscreen-drawer.html",
+      "manifestNotes": "合法反例：完全离屏的元素不能作为页面溢出或越界证据。",
+      "manualReview": "确认抽屉关闭时确实不可见，且没有为打开状态留下可见入口问题（打开按钮可见）。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "drawer-offscreen", "kind": "element_rect_px", "selector": "#case10-drawer", "field": "right", "op": "<=", "value": 1, "reason": "抽屉整体位于视口左侧之外"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "transform 位移不得撑开文档宽度"},
+            {"id": "open-visible", "kind": "element_rect_px", "selector": "#case10-open", "field": "width", "op": ">=", "value": 80, "reason": "打开入口可见，说明抽屉的关闭状态是有意设计"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "关闭状态的离屏抽屉不应产生发现"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "drawer-offscreen", "kind": "element_rect_px", "selector": "#case10-drawer", "field": "right", "op": "<=", "value": 1, "reason": "抽屉整体位于视口左侧之外"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "transform 位移不得撑开文档宽度"},
+            {"id": "open-visible", "kind": "element_rect_px", "selector": "#case10-open", "field": "width", "op": ">=", "value": 80, "reason": "打开入口可见，说明抽屉的关闭状态是有意设计"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "关闭状态的离屏抽屉不应产生发现"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "11-valid-text-ellipsis",
+      "order": 11,
+      "title": "合法单行省略与多行 line-clamp",
+      "category": "legit",
+      "mechanism": "合法文本截断",
+      "description": "两个明确区域：单行 text-overflow:ellipsis，以及 -webkit-line-clamp:2；都属于有意截断。",
+      "file": "pages/11-valid-text-ellipsis.html",
+      "manifestNotes": "合法反例：截断被样式明确表达，规则不应报 text-clipping。",
+      "manualReview": "确认列表页有详情页入口（截断内容可访问），且截断方式与产品规范一致。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "single-ellipsis", "kind": "computed_style_equals", "selector": "#case11-single", "property": "text-overflow", "value": "ellipsis", "reason": "单行省略的显式声明"},
+            {"id": "single-truncated", "kind": "element_clip_px", "selector": "#case11-single", "axis": "horizontal", "minPx": 40, "reason": "确实发生了截断（scrollWidth 大于 clientWidth）"},
+            {"id": "clamp-two", "kind": "computed_style_equals", "selector": "#case11-clamp", "property": "-webkit-line-clamp", "value": "2", "reason": "多行截断的显式声明"},
+            {"id": "clamp-truncated", "kind": "unclamped_exceeds", "selector": "#case11-clamp", "minPx": 8, "reason": "去掉 clamp 后同样宽度需要更高，说明当前确实截断了内容"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "截断不得撑开整页"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "显式省略与 line-clamp 不应产生发现"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "single-ellipsis", "kind": "computed_style_equals", "selector": "#case11-single", "property": "text-overflow", "value": "ellipsis", "reason": "单行省略的显式声明"},
+            {"id": "single-truncated", "kind": "element_clip_px", "selector": "#case11-single", "axis": "horizontal", "minPx": 40, "reason": "确实发生了截断（scrollWidth 大于 clientWidth）"},
+            {"id": "clamp-two", "kind": "computed_style_equals", "selector": "#case11-clamp", "property": "-webkit-line-clamp", "value": "2", "reason": "多行截断的显式声明"},
+            {"id": "clamp-truncated", "kind": "unclamped_exceeds", "selector": "#case11-clamp", "minPx": 8, "reason": "去掉 clamp 后同样宽度需要更高，说明当前确实截断了内容"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "截断不得撑开整页"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "显式省略与 line-clamp 不应产生发现"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "12-valid-modal-overlay",
+      "order": 12,
+      "title": "正常模态框覆盖背景按钮",
+      "category": "legit",
+      "mechanism": "合法覆盖（模态对话框）",
+      "description": "role=dialog + aria-modal 的退款确认框覆盖背景；背景按钮被遮住是交互状态而不是缺陷。",
+      "file": "pages/12-valid-modal-overlay.html",
+      "manifestNotes": "允许合理的疑似遮挡线索（occlusion 目前最高只能 suspected），但不允许任何确定缺陷。",
+      "manualReview": "确认对话框有明确标题、关闭入口（取消按钮）与遮罩，符合产品预期的模态交互。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "dialog-visible", "kind": "element_rect_px", "selector": "#case12-dialog", "field": "width", "op": ">=", "value": 300, "reason": "模态框确实渲染且可见"},
+            {"id": "dialog-semantics", "kind": "computed_style_equals", "selector": "#case12-dialog", "property": "position", "value": "fixed", "reason": "模态框为固定定位的覆盖层"},
+            {"id": "background-covered", "kind": "covered_points", "target": "#case12-pay", "cover": "#case12-backdrop", "reason": "背景按钮确实被遮罩覆盖（合法覆盖的前提成立）"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "覆盖层不得撑开整页"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reliability": ["confirmed"], "reason": "合法模态框不得产生确定缺陷"}
+          ],
+          "allowedClues": [
+            {"ruleIds": ["occlusion"], "target": {"kind": "any"}, "maxReliability": "suspected",
+             "reason": "静态采样无法区分正常弹层与误遮挡，因此允许出现 suspected 遮挡线索"}
+          ],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "dialog-visible", "kind": "element_rect_px", "selector": "#case12-dialog", "field": "width", "op": ">=", "value": 300, "reason": "模态框确实渲染且可见"},
+            {"id": "dialog-semantics", "kind": "computed_style_equals", "selector": "#case12-dialog", "property": "position", "value": "fixed", "reason": "模态框为固定定位的覆盖层"},
+            {"id": "background-covered", "kind": "covered_points", "target": "#case12-pay", "cover": "#case12-backdrop", "reason": "背景按钮确实被遮罩覆盖（合法覆盖的前提成立）"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "覆盖层不得撑开整页"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reliability": ["confirmed"], "reason": "合法模态框不得产生确定缺陷"}
+          ],
+          "allowedClues": [
+            {"ruleIds": ["occlusion"], "target": {"kind": "any"}, "maxReliability": "suspected",
+             "reason": "静态采样无法区分正常弹层与误遮挡，因此允许出现 suspected 遮挡线索"}
+          ],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "13-dynamic-mount-healthy",
+      "order": 13,
+      "title": "延迟挂载组件，最终布局正常",
+      "category": "dynamic",
+      "mechanism": "延迟挂载（无缺陷）",
+      "description": "推荐组件在约 700ms 后才挂载，挂载后布局正常；用于验证稳定等待覆盖延迟挂载。",
+      "file": "pages/13-dynamic-mount-healthy.html",
+      "manifestNotes": "动态反例：挂载是延迟的，但最终布局无缺陷。",
+      "manualReview": "确认挂载内容确实是常规组件，没有隐藏的裁切或覆盖。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": true, "waitForSelector": "#case13-card", "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "mounted", "kind": "js_metric", "expr": "window.__case13 && window.__case13.mounted === true ? 1 : 0", "op": "==", "value": 1, "reason": "延迟挂载确实发生"},
+            {"id": "mounted-at-ms", "kind": "js_metric", "expr": "window.__case13 && window.__case13.mountedAt ? window.__case13.mountedAt : 0", "op": ">=", "value": 600, "reason": "挂载发生在参考时间 600ms 之后"},
+            {"id": "card-visible", "kind": "element_rect_px", "selector": "#case13-card", "field": "width", "op": ">=", "value": 200, "reason": "挂载后的组件可见"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "最终布局不得横向溢出"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "最终布局正常，不应产生发现"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": true, "waitForSelector": "#case13-card", "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "mounted", "kind": "js_metric", "expr": "window.__case13 && window.__case13.mounted === true ? 1 : 0", "op": "==", "value": 1, "reason": "延迟挂载确实发生"},
+            {"id": "card-visible", "kind": "element_rect_px", "selector": "#case13-card", "field": "width", "op": ">=", "value": 200, "reason": "挂载后的组件可见"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "最终布局不得横向溢出"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "最终布局正常，不应产生发现"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "14-dynamic-mount-overflow",
+      "order": 14,
+      "title": "初始正常，延迟挂载后产生真实横向溢出",
+      "category": "dynamic",
+      "mechanism": "延迟挂载引入页面级横向溢出",
+      "description": "初始页面正常，约 700ms 后挂载固定 520px 面板，手机视口出现真实横向滚动。",
+      "file": "pages/14-dynamic-mount-overflow.html",
+      "manifestNotes": "动态缺陷：只有稳定等待覆盖到挂载之后，才能采到该溢出。",
+      "manualReview": "确认面板宽度是产品缺陷（不是可折叠/可滚动的容器）。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": true, "waitForSelector": "#case14-panel", "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "mounted", "kind": "js_metric", "expr": "window.__case14 && window.__case14.mounted === true ? 1 : 0", "op": "==", "value": 1, "reason": "延迟挂载确实发生"},
+            {"id": "panel-width", "kind": "element_rect_px", "selector": "#case14-panel", "field": "width", "op": ">=", "value": 518, "reason": "面板宽度确实为 520px"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "桌面 1440 能容纳 520px 面板"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reason": "桌面视口最终布局正常"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": true, "waitForSelector": "#case14-panel", "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "mounted", "kind": "js_metric", "expr": "window.__case14 && window.__case14.mounted === true ? 1 : 0", "op": "==", "value": 1, "reason": "延迟挂载确实发生"},
+            {"id": "panel-width", "kind": "element_rect_px", "selector": "#case14-panel", "field": "width", "op": ">=", "value": 518, "reason": "面板宽度确实为 520px"},
+            {"id": "page-overflow", "kind": "page_overflow_min_px", "minPx": 100, "reason": "挂载后手机视口产生真实横向溢出"}
+          ],
+          "expectedFindings": [
+            {"id": "page-scroll", "ruleIds": ["page-horizontal-overflow"], "target": {"kind": "document"},
+             "allowedReliability": ["confirmed"], "rationale": "挂载完成后页面确实出现整页横向滚动"}
+          ],
+          "forbiddenFindings": [],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "15-dynamic-image-shift",
+      "order": 15,
+      "title": "图片延迟返回引起布局位移，最终布局正常",
+      "category": "dynamic",
+      "mechanism": "延迟资源 + 布局偏移（无缺陷）",
+      "description": "主图没有预留宽高，本地服务延迟 900ms 返回并撑开高度，下方内容被下推；最终布局仍在视口内。",
+      "file": "pages/15-dynamic-image-shift.html",
+      "manifestNotes": "允许出现“图片加载期间累计布局偏移”的疑似线索（media-sizing 的 layout-shift 分支），但元素级媒体越界属于误报。",
+      "manualReview": "确认图片尺寸本身没有溢出容器，位移只是加载时序问题；是否算缺陷取决于产品对 CLS 的要求（本轮不判定）。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": true, "waitForSelector": "#case15-image", "extraWaitMs": 300},
+          "fixtureChecks": [
+            {"id": "image-loaded", "kind": "js_metric", "expr": "window.__case15 && window.__case15.naturalWidth ? window.__case15.naturalWidth : 0", "op": "==", "value": 320, "reason": "图片确实加载完成并得到自然尺寸"},
+            {"id": "image-delayed", "kind": "server_delay_at_least", "path": "/assets/shift-image.png", "minDelayMs": 900, "reason": "本地服务确实延迟了该图片（服务端请求日志）"},
+            {"id": "image-loaded-late", "kind": "js_metric", "expr": "window.__case15 && window.__case15.loadedAt ? window.__case15.loadedAt : 0", "op": ">=", "value": 800, "reason": "页面内计时确认图片确实在 800ms 之后才加载完成"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "图片 max-width:100%，不得撑开页面"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["resource-failure"], "target": {"kind": "any"}, "reason": "图片最终加载成功，不能报资源失败"},
+            {"ruleIds": ["media-sizing"], "target": {"kind": "selector", "selector": "#case15-image"}, "reason": "图片没有超出容器，元素级媒体越界是误报"},
+            {"ruleIds": ["page-horizontal-overflow"], "target": {"kind": "document"}, "reason": "布局偏移不产生横向溢出"}
+          ],
+          "allowedClues": [
+            {"ruleIds": ["media-sizing"], "target": {"kind": "selector", "selector": "html"}, "maxReliability": "suspected",
+             "reason": "media-sizing 的 layout-shift 分支以 html 为目标，属于可接受的疑似线索"}
+          ],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": true, "waitForSelector": "#case15-image", "extraWaitMs": 300},
+          "fixtureChecks": [
+            {"id": "image-loaded", "kind": "js_metric", "expr": "window.__case15 && window.__case15.naturalWidth ? window.__case15.naturalWidth : 0", "op": "==", "value": 320, "reason": "图片确实加载完成并得到自然尺寸"},
+            {"id": "image-delayed", "kind": "server_delay_at_least", "path": "/assets/shift-image.png", "minDelayMs": 900, "reason": "本地服务确实延迟了该图片（服务端请求日志）"},
+            {"id": "image-loaded-late", "kind": "js_metric", "expr": "window.__case15 && window.__case15.loadedAt ? window.__case15.loadedAt : 0", "op": ">=", "value": 800, "reason": "页面内计时确认图片确实在 800ms 之后才加载完成"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "图片 max-width:100%，不得撑开页面"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["resource-failure"], "target": {"kind": "any"}, "reason": "图片最终加载成功，不能报资源失败"},
+            {"ruleIds": ["media-sizing"], "target": {"kind": "selector", "selector": "#case15-image"}, "reason": "图片没有超出容器，元素级媒体越界是误报"},
+            {"ruleIds": ["page-horizontal-overflow"], "target": {"kind": "document"}, "reason": "布局偏移不产生横向溢出"}
+          ],
+          "allowedClues": [
+            {"ruleIds": ["media-sizing"], "target": {"kind": "selector", "selector": "html"}, "maxReliability": "suspected",
+             "reason": "media-sizing 的 layout-shift 分支以 html 为目标，属于可接受的疑似线索"}
+          ],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "16-dynamic-font-reflow",
+      "order": 16,
+      "title": "本地字体延迟加载后改变文字尺寸，最终布局正常",
+      "category": "dynamic",
+      "mechanism": "延迟字体 + 重排（无缺陷）",
+      "description": "项目内 DejaVu Sans 通过 @font-face 延迟 900ms 返回，替换回退字体后文字宽度变化引起重排，最终布局正常。",
+      "file": "pages/16-dynamic-font-reflow.html",
+      "manifestNotes": "字体资源来自 benchmark/cases/assets/fonts（随附 LICENSE_DEJAVU.txt），不依赖系统字体或 CDN。",
+      "manualReview": "确认重排后没有文字被截断、也没有引入横向溢出（截图对比首帧与稳定帧）。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": true, "waitForSelector": "#case16-measure", "extraWaitMs": 400},
+          "fixtureChecks": [
+            {"id": "font-loaded", "kind": "js_metric", "expr": "window.__case16 && window.__case16.fontLoaded === true ? 1 : 0", "op": "==", "value": 1, "reason": "@font-face 字体确实加载成功"},
+            {"id": "font-delayed", "kind": "server_delay_at_least", "path": "/assets/fonts/DejaVuSans.ttf", "minDelayMs": 900, "reason": "本地服务确实延迟了字体文件"},
+            {"id": "font-loaded-late", "kind": "js_metric", "expr": "window.__case16 && window.__case16.loadedAt ? window.__case16.loadedAt : 0", "op": ">=", "value": 800, "reason": "页面内计时确认字体确实在 800ms 之后才加载完成"},
+            {"id": "reflow-happened", "kind": "js_metric", "expr": "Math.abs((window.__case16 && window.__case16.finalWidth || 0) - (window.__case16 && window.__case16.initialWidth || 0))", "op": ">=", "value": 5, "reason": "字体换入后文字宽度确实变化（重排发生）"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "重排后仍不得横向溢出"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["text-clipping"], "target": {"kind": "any"}, "reason": "重排后文字完整可见，不应报文本裁切"},
+            {"ruleIds": ["page-horizontal-overflow"], "target": {"kind": "document"}, "reason": "重排不产生横向溢出"},
+            {"ruleIds": ["resource-failure"], "target": {"kind": "any"}, "reason": "字体最终加载成功"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": true, "waitForSelector": "#case16-measure", "extraWaitMs": 400},
+          "fixtureChecks": [
+            {"id": "font-loaded", "kind": "js_metric", "expr": "window.__case16 && window.__case16.fontLoaded === true ? 1 : 0", "op": "==", "value": 1, "reason": "@font-face 字体确实加载成功"},
+            {"id": "font-delayed", "kind": "server_delay_at_least", "path": "/assets/fonts/DejaVuSans.ttf", "minDelayMs": 900, "reason": "本地服务确实延迟了字体文件"},
+            {"id": "font-loaded-late", "kind": "js_metric", "expr": "window.__case16 && window.__case16.loadedAt ? window.__case16.loadedAt : 0", "op": ">=", "value": 800, "reason": "页面内计时确认字体确实在 800ms 之后才加载完成"},
+            {"id": "reflow-happened", "kind": "js_metric", "expr": "Math.abs((window.__case16 && window.__case16.finalWidth || 0) - (window.__case16 && window.__case16.initialWidth || 0))", "op": ">=", "value": 5, "reason": "字体换入后文字宽度确实变化（重排发生）"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "重排后仍不得横向溢出"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["text-clipping"], "target": {"kind": "any"}, "reason": "重排后文字完整可见，不应报文本裁切"},
+            {"ruleIds": ["page-horizontal-overflow"], "target": {"kind": "document"}, "reason": "重排不产生横向溢出"},
+            {"ruleIds": ["resource-failure"], "target": {"kind": "any"}, "reason": "字体最终加载成功"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "17-dynamic-entry-animation",
+      "order": 17,
+      "title": "元素入场动画期间暂时越界，结束后布局正常",
+      "category": "dynamic",
+      "mechanism": "有限动画引起的临时越界（无缺陷）",
+      "description": "横幅用 800ms 入场动画从右侧滑入，动画期间临时超出视口，结束后完全位于视口内。",
+      "file": "pages/17-dynamic-entry-animation.html",
+      "manifestNotes": "边界场景：临时越界不得成为最终结论；页面稳定后布局正常。",
+      "manualReview": "确认动画时长有限且结束后没有残留的 transform 偏移（截图与最终 rect 一致）。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": true, "waitForSelector": "#case17-banner", "extraWaitMs": 900},
+          "fixtureChecks": [
+            {"id": "animation-ran", "kind": "js_metric", "expr": "window.__case17 && window.__case17.animationsAtLoad ? window.__case17.animationsAtLoad : 0", "op": ">=", "value": 1, "reason": "加载时确实存在运行动画"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "动画结束后文档宽度恢复正常"},
+            {"id": "banner-inside", "kind": "element_inside_viewport", "selector": "#case17-banner", "marginPx": 2, "reason": "动画结束后横幅完全位于视口内"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["page-horizontal-overflow"], "target": {"kind": "document"}, "reason": "动画已经结束，最终页面不横向溢出"},
+            {"ruleIds": ["element-out-of-bounds"], "target": {"kind": "selector", "selector": "#case17-banner"}, "reason": "横幅最终位于视口内"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": true, "waitForSelector": "#case17-banner", "extraWaitMs": 900},
+          "fixtureChecks": [
+            {"id": "animation-ran", "kind": "js_metric", "expr": "window.__case17 && window.__case17.animationsAtLoad ? window.__case17.animationsAtLoad : 0", "op": ">=", "value": 1, "reason": "加载时确实存在运行动画"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "动画结束后文档宽度恢复正常"},
+            {"id": "banner-inside", "kind": "element_inside_viewport", "selector": "#case17-banner", "marginPx": 2, "reason": "动画结束后横幅完全位于视口内"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["page-horizontal-overflow"], "target": {"kind": "document"}, "reason": "动画已经结束，最终页面不横向溢出"},
+            {"ruleIds": ["element-out-of-bounds"], "target": {"kind": "selector", "selector": "#case17-banner"}, "reason": "横幅最终位于视口内"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 1}
+        }
+      }
+    },
+    {
+      "case_id": "18-dynamic-lazy-growth",
+      "order": 18,
+      "title": "滚动触发追加内容，并在新增区域设置真实缺陷",
+      "category": "dynamic",
+      "mechanism": "滚动懒加载 + 追加区域的纵向文本裁切",
+      "description": "滚动到中部后追加约 900px 内容，追加区域里的条款被固定 48px 高度裁切；只有滚动采样覆盖到页面下方才能发现。",
+      "file": "pages/18-dynamic-lazy-growth.html",
+      "manifestNotes": "检查有限滚动采样覆盖：三个采样点中至少底部采样应覆盖追加区域。",
+      "manualReview": "确认追加条款属于需要完整阅读的关键文本，没有被产品有意折叠。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": true, "scrollToTrigger": true, "waitForSelector": "#case18-late-summary", "extraWaitMs": 200},
+          "fixtureChecks": [
+            {"id": "appended", "kind": "js_metric", "expr": "window.__case18 && window.__case18.appended === true ? 1 : 0", "op": "==", "value": 1, "reason": "滚动确实触发了追加内容"},
+            {"id": "scroll-triggered", "kind": "js_metric", "expr": "window.__case18 && window.__case18.scrolls ? window.__case18.scrolls : 0", "op": ">=", "value": 1, "reason": "页面确实收到滚动事件"},
+            {"id": "clip-present", "kind": "element_clip_px", "selector": "#case18-late-summary", "axis": "vertical", "minPx": 16, "reason": "追加区域里的裁切真实存在"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "追加内容不得撑开页面宽度"}
+          ],
+          "expectedFindings": [
+            {"id": "late-text-cut", "ruleIds": ["text-clipping"], "target": {"kind": "selector", "selector": "#case18-late-summary"},
+             "allowedReliability": ["confirmed", "suspected"], "rationale": "滚动采样覆盖到追加区域后应检出纵向文本裁切"}
+          ],
+          "forbiddenFindings": [],
+          "allowedClues": [
+            {"ruleIds": ["scroll-container-clipping"], "target": {"kind": "selector", "selector": "#case18-late-summary"}, "maxReliability": "suspected",
+             "reason": "同一根因在“不可访问内容”规则下的重叠命中"}
+          ],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 2, "maxScrollYAtLeast": 800}
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": true, "scrollToTrigger": true, "waitForSelector": "#case18-late-summary", "extraWaitMs": 200},
+          "fixtureChecks": [
+            {"id": "appended", "kind": "js_metric", "expr": "window.__case18 && window.__case18.appended === true ? 1 : 0", "op": "==", "value": 1, "reason": "滚动确实触发了追加内容"},
+            {"id": "scroll-triggered", "kind": "js_metric", "expr": "window.__case18 && window.__case18.scrolls ? window.__case18.scrolls : 0", "op": ">=", "value": 1, "reason": "页面确实收到滚动事件"},
+            {"id": "clip-present", "kind": "element_clip_px", "selector": "#case18-late-summary", "axis": "vertical", "minPx": 16, "reason": "追加区域里的裁切真实存在"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "追加内容不得撑开页面宽度"}
+          ],
+          "expectedFindings": [
+            {"id": "late-text-cut", "ruleIds": ["text-clipping"], "target": {"kind": "selector", "selector": "#case18-late-summary"},
+             "allowedReliability": ["confirmed", "suspected"], "rationale": "滚动采样覆盖到追加区域后应检出纵向文本裁切"}
+          ],
+          "forbiddenFindings": [],
+          "allowedClues": [
+            {"ruleIds": ["scroll-container-clipping"], "target": {"kind": "selector", "selector": "#case18-late-summary"}, "maxReliability": "suspected",
+             "reason": "同一根因在“不可访问内容”规则下的重叠命中"}
+          ],
+          "expectedCoverage": {"stable": true, "truncated": false, "minSamples": 2, "maxScrollYAtLeast": 800}
+        }
+      }
+    },
+    {
+      "case_id": "19-boundary-never-stable",
+      "order": 19,
+      "title": "持续变化导致页面在等待预算内无法稳定",
+      "category": "boundary",
+      "mechanism": "稳定性边界（永不稳定的 DOM/几何变化）",
+      "description": "库存数字每 80ms 变化并带动容器宽度变化，页面在整个等待预算内都无法稳定；结果应保留不稳定证据并标记为无法判断。",
+      "file": "pages/19-boundary-never-stable.html",
+      "manifestNotes": "边界表达：不得输出确定缺陷，必须保留 unstable 证据、unknown 规则状态与复核警告。",
+      "manualReview": "确认页面确实持续变化（服务端无法静态判断业务影响），因此“无法判断”是正确表达。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 1500},
+          "fixtureChecks": [
+            {"id": "keeps-changing", "kind": "js_metric", "expr": "window.__case19 && window.__case19.ticks ? window.__case19.ticks : 0", "op": ">=", "value": 10, "reason": "页面在观察窗口内确实持续变化"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "页面本身不横向溢出，不确定性必须来自稳定性而不是溢出"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reliability": ["confirmed"], "reason": "页面未稳定时不得给出确定缺陷"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {
+            "stable": false,
+            "unstableSamplesMin": 1,
+            "unknownRulesMin": 1,
+            "truncated": false,
+            "minSamples": 1,
+            "warningsMatch": ["未稳定"],
+            "coverageNote": "至少一个采样点必须记录 readiness.stable=false，并至少有 1 条规则状态为 unknown。"
+          }
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 1500},
+          "fixtureChecks": [
+            {"id": "keeps-changing", "kind": "js_metric", "expr": "window.__case19 && window.__case19.ticks ? window.__case19.ticks : 0", "op": ">=", "value": 10, "reason": "页面在观察窗口内确实持续变化"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "页面本身不横向溢出，不确定性必须来自稳定性而不是溢出"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["*"], "target": {"kind": "any"}, "reliability": ["confirmed"], "reason": "页面未稳定时不得给出确定缺陷"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {
+            "stable": false,
+            "unstableSamplesMin": 1,
+            "unknownRulesMin": 1,
+            "truncated": false,
+            "minSamples": 1,
+            "warningsMatch": ["未稳定"],
+            "coverageNote": "至少一个采样点必须记录 readiness.stable=false，并至少有 1 条规则状态为 unknown。"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "20-boundary-dom-truncation",
+      "order": 20,
+      "title": "DOM 元素数量超过采样上限",
+      "category": "boundary",
+      "mechanism": "采样覆盖边界（>3000 元素截断）",
+      "description": "页面包含 3100+ 元素，采样在 3000 处截断。采样范围内正常；采样范围之外的裁切缺陷不要求检出，但结果必须表达覆盖不足。",
+      "file": "pages/20-boundary-dom-truncation.html",
+      "manifestNotes": "边界表达：不要求识别未覆盖区域的具体问题，但必须报告 truncated 与 unknown 状态。in-sample 目标位于 DOM 索引 3000 之内，beyond 目标位于其外。",
+      "manualReview": "确认采样范围之外的缺陷确实存在（截图可见文字被裁切），但因为超出采样上限而无法被当前实现采样。",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "total-elements", "kind": "total_elements_at_least", "value": 3001, "reason": "元素总数必须超过 3000 采样上限"},
+            {"id": "in-sample-index", "kind": "element_index_less_than", "selector": "#case20-in-sample-action", "value": 3000, "reason": "in-sample 目标位于采样范围内"},
+            {"id": "beyond-index", "kind": "element_index_greater_than", "selector": "#case20-beyond-summary", "value": 3000, "reason": "beyond 目标位于采样范围之外"},
+            {"id": "beyond-clip-exists", "kind": "element_clip_px", "selector": "#case20-beyond-summary", "axis": "vertical", "minPx": 12, "reason": "采样范围之外确实存在真实缺陷（只用于说明能力边界，不要求检出）"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "页面不得横向溢出，避免与页面级规则混淆"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["page-horizontal-overflow"], "target": {"kind": "document"}, "reason": "页面没有横向溢出，报页面溢出就是误报"},
+            {"ruleIds": ["occlusion", "box-model-overflow", "content-clipped"], "target": {"kind": "any"}, "reason": "采样范围内不存在这些缺陷"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {
+            "stable": true,
+            "truncated": true,
+            "elementsMin": 2990,
+            "elementsMax": 3000,
+            "unknownRulesMin": 3,
+            "minSamples": 1,
+            "warningsMatch": ["无法判断"],
+            "coverageNote": "覆盖记录必须显示 truncated=true、采样节点数已到上限（2990–3000：上限作用在被检视的 3000 个元素上，而记录的是通过可见性过滤后保留的节点数，本页因 1 个 script 元素被跳过而少 1），并且未命中规则被标为 unknown 并附带复核警告。"
+          }
+        },
+        "mobile-390": {
+          "loadCondition": {"waitReady": false, "extraWaitMs": 0},
+          "fixtureChecks": [
+            {"id": "total-elements", "kind": "total_elements_at_least", "value": 3001, "reason": "元素总数必须超过 3000 采样上限"},
+            {"id": "in-sample-index", "kind": "element_index_less_than", "selector": "#case20-in-sample-action", "value": 3000, "reason": "in-sample 目标位于采样范围内"},
+            {"id": "beyond-index", "kind": "element_index_greater_than", "selector": "#case20-beyond-summary", "value": 3000, "reason": "beyond 目标位于采样范围之外"},
+            {"id": "beyond-clip-exists", "kind": "element_clip_px", "selector": "#case20-beyond-summary", "axis": "vertical", "minPx": 12, "reason": "采样范围之外确实存在真实缺陷（只用于说明能力边界，不要求检出）"},
+            {"id": "no-page-overflow", "kind": "page_overflow_max_px", "maxPx": 2, "reason": "页面不得横向溢出，避免与页面级规则混淆"}
+          ],
+          "expectedFindings": [],
+          "forbiddenFindings": [
+            {"ruleIds": ["page-horizontal-overflow"], "target": {"kind": "document"}, "reason": "页面没有横向溢出，报页面溢出就是误报"},
+            {"ruleIds": ["occlusion", "box-model-overflow", "content-clipped"], "target": {"kind": "any"}, "reason": "采样范围内不存在这些缺陷"}
+          ],
+          "allowedClues": [],
+          "expectedCoverage": {
+            "stable": true,
+            "truncated": true,
+            "elementsMin": 2990,
+            "elementsMax": 3000,
+            "unknownRulesMin": 3,
+            "minSamples": 1,
+            "warningsMatch": ["无法判断"],
+            "coverageNote": "覆盖记录必须显示 truncated=true、采样节点数已到上限（2990–3000：上限作用在被检视的 3000 个元素上，而记录的是通过可见性过滤后保留的节点数，本页因 1 个 script 元素被跳过而少 1），并且未命中规则被标为 unknown 并附带复核警告。"
+          }
+        }
+      }
+    }
+  ]
+}

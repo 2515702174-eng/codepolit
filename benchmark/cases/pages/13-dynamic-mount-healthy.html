@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>13 延迟挂载组件且布局正常</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:100%}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  #case13-slot{max-width:100%}
+  #case13-card{max-width:100%;border:1px solid #d5d9e0;border-radius:8px;padding:12px;background:#f8fafc}
+  #case13-card h2{font-size:16px;margin:0 0 6px}
+  #case13-card p{margin:0 0 12px;font-size:14px;color:#374151}
+  #case13-action{height:40px;padding:0 16px;font:inherit;border:1px solid #94a3b8;background:#fff}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 data-testid="case13-title">延迟挂载的组件</h1>
+  <p class="note" data-testid="case13-note">说明：推荐组件在约 700ms 后才挂载，挂载后布局正常，稳定等待应当覆盖这次延迟。</p>
+  <div id="case13-slot" data-testid="case13-slot">
+    <p id="case13-placeholder">正在加载推荐内容…</p>
+  </div>
+</main>
+<script>
+(function () {
+  window.__case13 = { mounted: false, mountedAt: null };
+  setTimeout(function () {
+    var slot = document.getElementById('case13-slot');
+    var card = document.createElement('section');
+    card.id = 'case13-card';
+    card.setAttribute('data-testid', 'case13-card');
+    card.innerHTML = '<h2>为你推荐</h2><p>根据最近的浏览记录推荐的三件商品，可随时在设置中关闭推荐。</p>' +
+      '<button id="case13-action" type="button" data-testid="case13-action">查看推荐</button>';
+    slot.replaceChildren(card);
+    window.__case13.mounted = true;
+    window.__case13.mountedAt = Math.round(performance.now());
+    document.documentElement.setAttribute('data-fixture-ready', '1');
+  }, 700);
+})();
+</script>
+</body>
+</html>

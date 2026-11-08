@@ -1,0 +1,583 @@
+{
+  "version": "1.1.0",
+  "cases": [
+    {
+      "case_id": "21a-overflow-20px",
+      "order": 21,
+      "title": "20px 页面溢出边界",
+      "category": "defect",
+      "mechanism": "20px 页面溢出边界",
+      "file": "pages/21a-overflow-20px.html",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {
+            "waitReady": false
+          },
+          "fixtureChecks": [
+            {
+              "id": "page_overflow_min_px-page",
+              "kind": "page_overflow_min_px",
+              "reason": "Independent browser geometry premise for page_overflow_min_px",
+              "minPx": 20
+            },
+            {
+              "id": "page_overflow_max_px-page",
+              "kind": "page_overflow_max_px",
+              "reason": "Independent browser geometry premise for page_overflow_max_px",
+              "maxPx": 20
+            }
+          ],
+          "expectedFindings": [
+            {
+              "id": "page-horizontal-overflow",
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              },
+              "allowedReliability": [
+                "confirmed"
+              ],
+              "rationale": "Independent authored geometry defect."
+            }
+          ],
+          "allowedClues": [],
+          "forbiddenFindings": [],
+          "expectedCoverage": {
+            "stable": true,
+            "truncated": false,
+            "minSamples": 1
+          }
+        },
+        "mobile-390": {
+          "loadCondition": {
+            "waitReady": false
+          },
+          "fixtureChecks": [
+            {
+              "id": "page_overflow_min_px-page",
+              "kind": "page_overflow_min_px",
+              "reason": "Independent browser geometry premise for page_overflow_min_px",
+              "minPx": 20
+            },
+            {
+              "id": "page_overflow_max_px-page",
+              "kind": "page_overflow_max_px",
+              "reason": "Independent browser geometry premise for page_overflow_max_px",
+              "maxPx": 20
+            }
+          ],
+          "expectedFindings": [
+            {
+              "id": "page-horizontal-overflow",
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              },
+              "allowedReliability": [
+                "confirmed"
+              ],
+              "rationale": "Independent authored geometry defect."
+            }
+          ],
+          "allowedClues": [],
+          "forbiddenFindings": [],
+          "expectedCoverage": {
+            "stable": true,
+            "truncated": false,
+            "minSamples": 1
+          }
+        }
+      },
+      "performanceClass": "ordinary",
+      "manualReview": "Confirm authored layout intention; scrollbar platform coverage is measured, never assumed."
+    },
+    {
+      "case_id": "21b-internal-overflow",
+      "order": 22,
+      "title": "内部横向滚动不扩大页面",
+      "category": "valid",
+      "mechanism": "内部横向滚动不扩大页面",
+      "file": "pages/21b-internal-overflow.html",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {
+            "waitReady": false
+          },
+          "fixtureChecks": [
+            {
+              "id": "page_overflow_max_px-page",
+              "kind": "page_overflow_max_px",
+              "reason": "Independent browser geometry premise for page_overflow_max_px",
+              "maxPx": 2
+            },
+            {
+              "id": "element_clip_px-#case21-container",
+              "kind": "element_clip_px",
+              "reason": "Independent browser geometry premise for element_clip_px",
+              "selector": "#case21-container",
+              "axis": "horizontal",
+              "minPx": 20
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              },
+              "reason": "No document overflow."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "truncated": false,
+            "minSamples": 1,
+            "coverageInsufficient": true
+          }
+        },
+        "mobile-390": {
+          "loadCondition": {
+            "waitReady": false
+          },
+          "fixtureChecks": [
+            {
+              "id": "page_overflow_max_px-page",
+              "kind": "page_overflow_max_px",
+              "reason": "Independent browser geometry premise for page_overflow_max_px",
+              "maxPx": 2
+            },
+            {
+              "id": "element_clip_px-#case21-container",
+              "kind": "element_clip_px",
+              "reason": "Independent browser geometry premise for element_clip_px",
+              "selector": "#case21-container",
+              "axis": "horizontal",
+              "minPx": 20
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              },
+              "reason": "No document overflow."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "truncated": false,
+            "minSamples": 1,
+            "coverageInsufficient": true
+          }
+        }
+      },
+      "performanceClass": "ordinary",
+      "manualReview": "Confirm authored layout intention; scrollbar platform coverage is measured, never assumed."
+    },
+    {
+      "case_id": "21c-scrollbar-gutter",
+      "order": 23,
+      "title": "预留滚动槽的正常页面",
+      "category": "valid",
+      "mechanism": "预留滚动槽的正常页面",
+      "file": "pages/21c-scrollbar-gutter.html",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {
+            "waitReady": false
+          },
+          "fixtureChecks": [
+            {
+              "id": "page_overflow_max_px-page",
+              "kind": "page_overflow_max_px",
+              "reason": "Independent browser geometry premise for page_overflow_max_px",
+              "maxPx": 2
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              },
+              "reason": "No document overflow."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "truncated": false,
+            "minSamples": 1
+          }
+        },
+        "mobile-390": {
+          "loadCondition": {
+            "waitReady": false
+          },
+          "fixtureChecks": [
+            {
+              "id": "page_overflow_max_px-page",
+              "kind": "page_overflow_max_px",
+              "reason": "Independent browser geometry premise for page_overflow_max_px",
+              "maxPx": 2
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              },
+              "reason": "No document overflow."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "truncated": false,
+            "minSamples": 1
+          }
+        }
+      },
+      "performanceClass": "ordinary",
+      "manualReview": "Confirm authored layout intention; scrollbar platform coverage is measured, never assumed."
+    },
+    {
+      "case_id": "21d-platform-scrollbar",
+      "order": 24,
+      "title": "平台默认滚动条的正常页面",
+      "category": "valid",
+      "mechanism": "平台默认滚动条的正常页面",
+      "file": "pages/21d-platform-scrollbar.html",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {
+            "waitReady": false
+          },
+          "fixtureChecks": [
+            {
+              "id": "page_overflow_max_px-page",
+              "kind": "page_overflow_max_px",
+              "reason": "Independent browser geometry premise for page_overflow_max_px",
+              "maxPx": 2
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              },
+              "reason": "No document overflow."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "truncated": false,
+            "minSamples": 1
+          }
+        },
+        "mobile-390": {
+          "loadCondition": {
+            "waitReady": false
+          },
+          "fixtureChecks": [
+            {
+              "id": "page_overflow_max_px-page",
+              "kind": "page_overflow_max_px",
+              "reason": "Independent browser geometry premise for page_overflow_max_px",
+              "maxPx": 2
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              },
+              "reason": "No document overflow."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "truncated": false,
+            "minSamples": 1
+          }
+        }
+      },
+      "performanceClass": "ordinary",
+      "manualReview": "Confirm authored layout intention; scrollbar platform coverage is measured, never assumed."
+    },
+    {
+      "case_id": "22-dense-candidates",
+      "order": 25,
+      "title": "约3000元素与少量真实缺陷",
+      "category": "defect",
+      "mechanism": "约3000元素与少量真实缺陷",
+      "file": "pages/22-dense-candidates.html",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {
+            "waitReady": false
+          },
+          "fixtureChecks": [
+            {
+              "id": "total_elements_at_least-page",
+              "kind": "total_elements_at_least",
+              "reason": "Independent browser geometry premise for total_elements_at_least",
+              "value": 2950
+            },
+            {
+              "id": "element_clip_px-#case22-clipped",
+              "kind": "element_clip_px",
+              "reason": "Independent browser geometry premise for element_clip_px",
+              "selector": "#case22-clipped",
+              "axis": "vertical",
+              "minPx": 12
+            },
+            {
+              "id": "page_overflow_max_px-page",
+              "kind": "page_overflow_max_px",
+              "reason": "Independent browser geometry premise for page_overflow_max_px",
+              "maxPx": 2
+            }
+          ],
+          "expectedFindings": [
+            {
+              "id": "text-clipping",
+              "ruleIds": [
+                "text-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case22-clipped"
+              },
+              "allowedReliability": [
+                "confirmed"
+              ],
+              "rationale": "Independent authored geometry defect."
+            }
+          ],
+          "allowedClues": [
+            {
+              "ruleIds": [
+                "scroll-container-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case22-clipped"
+              },
+              "maxReliability": "suspected",
+              "reason": "Same clipping constraint, evidence stays suspected."
+            }
+          ],
+          "forbiddenFindings": [],
+          "expectedCoverage": {
+            "stable": true,
+            "truncated": false,
+            "minSamples": 1
+          }
+        },
+        "mobile-390": {
+          "loadCondition": {
+            "waitReady": false
+          },
+          "fixtureChecks": [
+            {
+              "id": "total_elements_at_least-page",
+              "kind": "total_elements_at_least",
+              "reason": "Independent browser geometry premise for total_elements_at_least",
+              "value": 2950
+            },
+            {
+              "id": "element_clip_px-#case22-clipped",
+              "kind": "element_clip_px",
+              "reason": "Independent browser geometry premise for element_clip_px",
+              "selector": "#case22-clipped",
+              "axis": "vertical",
+              "minPx": 12
+            },
+            {
+              "id": "page_overflow_max_px-page",
+              "kind": "page_overflow_max_px",
+              "reason": "Independent browser geometry premise for page_overflow_max_px",
+              "maxPx": 2
+            }
+          ],
+          "expectedFindings": [
+            {
+              "id": "text-clipping",
+              "ruleIds": [
+                "text-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case22-clipped"
+              },
+              "allowedReliability": [
+                "confirmed"
+              ],
+              "rationale": "Independent authored geometry defect."
+            }
+          ],
+          "allowedClues": [
+            {
+              "ruleIds": [
+                "scroll-container-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#case22-clipped"
+              },
+              "maxReliability": "suspected",
+              "reason": "Same clipping constraint, evidence stays suspected."
+            }
+          ],
+          "forbiddenFindings": [],
+          "expectedCoverage": {
+            "stable": true,
+            "truncated": false,
+            "minSamples": 1
+          }
+        }
+      },
+      "performanceClass": "dense",
+      "manualReview": "Confirm authored layout intention; scrollbar platform coverage is measured, never assumed."
+    },
+    {
+      "case_id": "23-internal-scroll-coverage",
+      "order": 26,
+      "title": "根页面不动时内部滚动覆盖不足",
+      "category": "valid",
+      "mechanism": "根页面不动时内部滚动覆盖不足",
+      "file": "pages/23-internal-scroll-coverage.html",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {
+            "waitReady": false
+          },
+          "fixtureChecks": [
+            {
+              "id": "page_overflow_max_px-page",
+              "kind": "page_overflow_max_px",
+              "reason": "Independent browser geometry premise for page_overflow_max_px",
+              "maxPx": 2
+            },
+            {
+              "id": "element_clip_px-#case23-scroll",
+              "kind": "element_clip_px",
+              "reason": "Independent browser geometry premise for element_clip_px",
+              "selector": "#case23-scroll",
+              "axis": "vertical",
+              "minPx": 500
+            },
+            {
+              "id": "js_metric-page",
+              "kind": "js_metric",
+              "reason": "Independent browser geometry premise for js_metric",
+              "expr": "window.scrollY",
+              "op": "==",
+              "value": 0
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              },
+              "reason": "No document overflow."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "truncated": false,
+            "minSamples": 1,
+            "coverageInsufficient": true
+          }
+        },
+        "mobile-390": {
+          "loadCondition": {
+            "waitReady": false
+          },
+          "fixtureChecks": [
+            {
+              "id": "page_overflow_max_px-page",
+              "kind": "page_overflow_max_px",
+              "reason": "Independent browser geometry premise for page_overflow_max_px",
+              "maxPx": 2
+            },
+            {
+              "id": "element_clip_px-#case23-scroll",
+              "kind": "element_clip_px",
+              "reason": "Independent browser geometry premise for element_clip_px",
+              "selector": "#case23-scroll",
+              "axis": "vertical",
+              "minPx": 500
+            },
+            {
+              "id": "js_metric-page",
+              "kind": "js_metric",
+              "reason": "Independent browser geometry premise for js_metric",
+              "expr": "window.scrollY",
+              "op": "==",
+              "value": 0
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "page-horizontal-overflow"
+              ],
+              "target": {
+                "kind": "document"
+              },
+              "reason": "No document overflow."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "truncated": false,
+            "minSamples": 1,
+            "coverageInsufficient": true
+          }
+        }
+      },
+      "performanceClass": "ordinary",
+      "manualReview": "Confirm authored layout intention; scrollbar platform coverage is measured, never assumed."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>12 正常模态框覆盖背景</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:100%}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  #case12-backdrop{position:fixed;inset:0;background:rgba(17,24,39,.55);z-index:10}
+  #case12-dialog{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:320px;max-width:calc(100% - 32px);
+    background:#fff;border-radius:10px;padding:16px;z-index:11;box-shadow:0 12px 32px rgba(17,24,39,.28)}
+  #case12-dialog h2{font-size:17px;margin:0 0 8px}
+  #case12-dialog p{margin:0 0 16px;font-size:14px;color:#374151}
+  #case12-dialog .actions{display:flex;gap:8px;justify-content:flex-end}
+  #case12-dialog button{height:36px;padding:0 14px;font:inherit;border:1px solid #94a3b8;background:#fff}
+  #case12-dialog button.primary{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+  #case12-pay{height:44px;padding:0 16px;font:inherit;border:1px solid #94a3b8;background:#fff}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 data-testid="case12-title">确认退款的模态框</h1>
+  <p class="note" data-testid="case12-note">说明：模态框按设计覆盖背景内容，背景按钮被遮住属于合法的交互状态，不应被认定为确定缺陷。</p>
+  <button id="case12-pay" type="button" data-testid="case12-pay">立即退款</button>
+  <p>背景正文：退款申请提交后不可撤销，请确认订单与金额。</p>
+</main>
+<div id="case12-backdrop" data-testid="case12-backdrop"></div>
+<div id="case12-dialog" role="dialog" aria-modal="true" aria-labelledby="case12-dialog-title" data-testid="case12-dialog">
+  <h2 id="case12-dialog-title">确认退款</h2>
+  <p>本次退款金额 268.00 元，将原路退回到支付账户。</p>
+  <div class="actions">
+    <button type="button" data-testid="case12-cancel">取消</button>
+    <button type="button" class="primary" data-testid="case12-confirm">确认退款</button>
+  </div>
+</div>
+</body>
+</html>

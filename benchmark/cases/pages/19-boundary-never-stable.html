@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>19 持续变化无法稳定</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:100%}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  /* 边界场景：持续可见的几何与文本变化，页面在等待预算内不会稳定 */
+  #case19-live{width:220px;padding:8px;border:1px solid #d5d9e0;background:#eef2f7}
+  #case19-ticker{margin:12px 0 0;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 data-testid="case19-title">持续变化导致页面无法稳定</h1>
+  <p class="note" data-testid="case19-note">说明：库存数字每 80ms 变化一次并带动容器宽度变化，页面在整个等待预算内都无法稳定；结果应表达为不稳定/无法判断，而不是“页面正常”。</p>
+  <div id="case19-live" data-testid="case19-live">库存：<span id="case19-count" data-testid="case19-count">0</span> 件</div>
+  <p id="case19-ticker" data-testid="case19-ticker">最后更新：0</p>
+</main>
+<script>
+(function () {
+  window.__case19 = { ticks: 0, startedAt: Math.round(performance.now()) };
+  var live = document.getElementById('case19-live');
+  var count = document.getElementById('case19-count');
+  var ticker = document.getElementById('case19-ticker');
+  setInterval(function () {
+    window.__case19.ticks += 1;
+    var tick = window.__case19.ticks;
+    live.style.width = (200 + (tick % 5) * 6) + 'px';
+    count.textContent = String(100 + (tick % 7));
+    ticker.textContent = '最后更新：' + (Math.round(performance.now()) - window.__case19.startedAt) + 'ms';
+  }, 80);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodePilot Calibration Icons</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    body{min-height:100vh;background:var(--bg);color:var(--text);padding:40px}
+    .icon-sheet{max-width:1040px;margin:auto}
+    .icon-sheet h1{font-size:28px;margin:0 0 8px}
+    .icon-sheet>p{color:var(--text-2);margin:0 0 32px;max-width:68ch}
+    .icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));border-top:1px solid var(--border);border-left:1px solid var(--border)}
+    .icon-sample{min-height:112px;padding:18px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;background:var(--surface)}
+    .icon-sample .icon{width:28px;height:28px;color:var(--text)}
+    .icon-sample code{font-size:12px;color:var(--text-3)}
+    @media(max-width:600px){body{padding:20px}.icon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+  <main class="icon-sheet">
+    <h1>CodePilot Calibration Icons</h1>
+    <p>统一 24×24 网格与 1.75px 描边。开放角标表示边界和取景，辅助强调线只标记被测对象、当前动作或结果。</p>
+    <div class="icon-grid" id="icon-grid"></div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/ui/dom.js"></script>
+  <script src="js/ui/components.js"></script>
+  <script>
+    (function () {
+      var names=['logo','menu','chart','scan','doc','clock','settings','monitor','phone','overflow','bounds','layers','responsive','eye','wrench','shield','code','list','plus','arrowLeft','external','upload','copy','play','refresh','check','x','alert','info','sparkle'];
+      document.getElementById('icon-grid').innerHTML=names.map(function(name){return '<div class="icon-sample">'+CodePilot.ui.icon(name)+'<code>'+name+'</code></div>';}).join('');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>09 合法轮播裁切</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:100%}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  /* 合法反例：轮播轨道有意裁切相邻卡片 */
+  #case09-carousel{display:flex;gap:12px;width:100%;max-width:100%;overflow:hidden;padding:4px 0}
+  #case09-carousel .slide{flex:0 0 360px;max-width:360px;height:120px;border:1px solid #d5d9e0;border-radius:8px;background:#f8fafc;padding:12px}
+  #case09-carousel .slide h2{font-size:16px;margin:0 0 6px}
+  #case09-carousel .slide p{margin:0;font-size:14px;color:#374151}
+  #case09-controls{display:flex;gap:8px;margin:12px 0 0}
+  #case09-controls button{height:36px;padding:0 12px;font:inherit;border:1px solid #94a3b8;background:#fff}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 data-testid="case09-title">轮播轨道裁切相邻卡片</h1>
+  <p class="note" data-testid="case09-note">说明：轮播容器 overflow:hidden，只有当前卡片完整可见，相邻卡片被有意裁切，属于合法设计。</p>
+  <div id="case09-carousel" data-testid="case09-carousel" role="group" aria-label="推荐商品轮播">
+    <div class="slide" data-testid="case09-slide-1"><h2>今日推荐</h2><p>轻量保湿精华 30ml</p></div>
+    <div class="slide" data-testid="case09-slide-2"><h2>限时组合</h2><p>洁面与爽肤水两件套</p></div>
+    <div class="slide" data-testid="case09-slide-3"><h2>会员专享</h2><p>补充装立减 20 元</p></div>
+    <div class="slide" data-testid="case09-slide-4"><h2>新品上架</h2><p>夏季限定清爽喷雾</p></div>
+    <div class="slide" data-testid="case09-slide-5"><h2>会员日</h2><p>全场满减持续三天</p></div>
+  </div>
+  <div id="case09-controls">
+    <button type="button" data-testid="case09-prev">上一张</button>
+    <button type="button" data-testid="case09-next">下一张</button>
+  </div>
+</main>
+</body>
+</html>

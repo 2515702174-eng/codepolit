@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CodePilot Frontend Inspector — AI 辅助前端网页审查与修复验证平台（前端原型 · 演示数据）">
+  <title>CodePilot Frontend Inspector · 前端网页审查</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230a0915'/%3E%3Cpath d='M4.5 12V4.8l7 4.2-7 3z' fill='none' stroke='%2370f3ff' stroke-width='1.4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/tokens.css?v=0.2.1">
+  <link rel="stylesheet" href="css/base.css?v=0.2.1">
+  <link rel="stylesheet" href="css/components.css?v=0.2.1">
+  <link rel="stylesheet" href="css/pages.css?v=0.2.4">
+</head>
+<body class="workspace-morph-disabled">
+  <a class="skip-link" href="#main">跳到主内容</a>
+
+  <div class="app-shell">
+    <div class="workspace-scene" aria-hidden="true">
+      <span class="workspace-scene-base"></span>
+      <svg class="workspace-morph" viewBox="0 0 1000 563" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <polygon class="morph-shape morph-shape--upper" points="28,420 724,43 443,291">
+          <animate data-morph attributeName="points" begin="indefinite" dur="400ms" calcMode="spline" keyTimes="0;0.18;0.78;1" keySplines="0.18 0.7 0.28 1;0.18 0.7 0.28 1;0.18 0.7 0.28 1" values="0,18 420,218 0,92; 2,35 448,226 44,129; 17,383 698,57 419,289; 28,420 724,43 443,291" fill="freeze" restart="always"/>
+          <animate data-morph attributeName="opacity" begin="indefinite" dur="400ms" values="0.22;0.30;0.17;0.10" fill="freeze" restart="always"/>
+        </polygon>
+        <polygon class="morph-shape morph-shape--upper-fold" points="118,382 724,43 443,291">
+          <animate data-morph attributeName="points" begin="indefinite" dur="360ms" calcMode="spline" keyTimes="0;0.72;1" keySplines="0.2 0.68 0.3 1;0.2 0.68 0.3 1" values="0,58 420,218 96,112; 84,352 691,61 421,288; 118,382 724,43 443,291" fill="freeze" restart="always"/>
+          <animate data-morph attributeName="opacity" begin="indefinite" dur="360ms" values="0.14;0.20;0.08" fill="freeze" restart="always"/>
+        </polygon>
+        <polygon class="morph-shape morph-shape--lower" points="170,314 716,563 443,291">
+          <animate data-morph attributeName="points" begin="indefinite" dur="400ms" calcMode="spline" keyTimes="0;0.18;0.78;1" keySplines="0.18 0.7 0.28 1;0.18 0.7 0.28 1;0.18 0.7 0.28 1" values="0,349 178,241 558,563; 6,335 196,247 540,539; 146,320 689,548 420,294; 170,314 716,563 443,291" fill="freeze" restart="always"/>
+          <animate data-morph attributeName="opacity" begin="indefinite" dur="400ms" values="0.21;0.29;0.16;0.09" fill="freeze" restart="always"/>
+        </polygon>
+        <polygon class="morph-shape morph-shape--lower-fold" points="248,348 716,563 443,291">
+          <animate data-morph attributeName="points" begin="indefinite" dur="360ms" calcMode="spline" keyTimes="0;0.72;1" keySplines="0.2 0.68 0.3 1;0.2 0.68 0.3 1" values="36,383 178,241 558,563; 218,342 689,546 421,294; 248,348 716,563 443,291" fill="freeze" restart="always"/>
+          <animate data-morph attributeName="opacity" begin="indefinite" dur="360ms" values="0.13;0.19;0.07" fill="freeze" restart="always"/>
+        </polygon>
+        <g class="morph-guides">
+          <line x1="443" y1="291" x2="724" y2="43"/>
+          <line x1="443" y1="291" x2="716" y2="563"/>
+          <circle cx="443" cy="291" r="3"/>
+        </g>
+      </svg>
+      <span class="workspace-traces"></span>
+    </div>
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <img class="brand-logo" src="assets/logo/codepilot-logo.png" alt="" width="26" height="26">
+        </span>
+        <span>
+          <span class="brand-name">CodePilot</span><br>
+          <span class="brand-sub">网页布局审查</span>
+        </span>
+      </div>
+
+      <nav class="nav" aria-label="工作台导航">
+        <span class="nav-label">工作台</span>
+        <a class="nav-item" href="#/dashboard" data-nav="dashboard">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" class="icon" aria-hidden="true"><path d="M2.5 13.5v-9M7 13.5V8M11.5 13.5V5.5M14 13.5h-12"/></svg>
+          总览
+        </a>
+        <a class="nav-item" href="#/scan/new" data-nav="scan-new">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="icon" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+          传统布局审查
+        </a>
+        <a class="nav-item" href="#/scan/design" data-nav="scan-design">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true"><path d="M8 2.2c3.2 0 5.5 2.5 6.2 5.8-.7 3.3-3 5.8-6.2 5.8S2.5 11.3 1.8 8C2.5 4.7 4.8 2.2 8 2.2z"/><circle cx="8" cy="8" r="2.2"/></svg>
+          AI 同质化审查
+        </a>
+
+        <span class="nav-label">结果</span>
+        <a class="nav-item" href="#/report" data-nav="report">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true"><path d="M9 1.8H4.2a1.2 1.2 0 0 0-1.2 1.2v10a1.2 1.2 0 0 0 1.2 1.2h7.6a1.2 1.2 0 0 0 1.2-1.2V5.5L9 1.8z"/><path d="M9 1.8V5.5h3.8M5.5 8.5h5M5.5 11h3.5"/></svg>
+          审查报告
+        </a>
+        <a class="nav-item" href="#/fix" data-nav="fix">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true"><path d="M10.5 2.5a3.6 3.6 0 0 1 3.8 4.3L11 10l-1.3-1.3 3.2-3.2a1.7 1.7 0 1 0-2.4-2.4l-.6.6a3.6 3.6 0 0 1-.4-1.2z"/><path d="M8.2 9.4 2.5 15l-1.5-1.5 5.6-5.6"/></svg>
+          修复工作台
+        </a>
+        <a class="nav-item" href="#/verification" data-nav="verification">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true"><path d="M8 1.8 13.5 4v4.2c0 3-2.3 5-5.5 6-3.2-1-5.5-3-5.5-6V4L8 1.8z"/></svg>
+          验证结果
+        </a>
+        <a class="nav-item" href="#/history" data-nav="history">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.2"/></svg>
+          历史记录
+        </a>
+
+        <a class="nav-item" href="#/images" data-nav="screenshot-images">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2"/><circle cx="5.5" cy="5.5" r="1"/><path d="m3 12 3.5-4 2.5 2 2-2 2 4"/></svg>
+          图片上传
+        </a>
+
+        <span class="nav-label">其他</span>
+        <a class="nav-item" href="#/settings" data-nav="settings">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/></svg>
+          设置
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="row" id="sidebar-demo"></div>
+        <span class="version-chip">v0.2.0 · frontend-mock</span>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="打开导航" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="icon" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+        </button>
+        <span class="topbar-title" id="page-title">总览</span>
+        <span class="topbar-spacer"></span>
+        <div class="topbar-actions">
+          <span id="topbar-demo"></span>
+          <a class="user-chip" id="user-chip" href="#/account" hidden></a>
+        </div>
+      </header>
+
+      <main class="main" id="main" tabindex="-1">
+        <div class="view" id="view"></div>
+      </main>
+    </div>
+  </div>
+
+  <div class="auth-view" id="auth-view"></div>
+
+  <div class="drawer-overlay" id="drawer-overlay" aria-hidden="true"></div>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script src="js/config.js?v=0.2.3"></script>
+  <script src="js/ui/dom.js"></script>
+  <script src="js/ui/components.js"></script>
+  <script src="js/mock/mockData.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/services/apiClient.js"></script>
+  <script src="js/services/scanService.js"></script>
+  <script src="js/services/reportService.js"></script>
+  <script src="js/services/fixService.js"></script>
+  <script src="js/ui/reviewChart.js?v=0.2.4"></script>
+  <script src="js/pages/dashboard.js?v=0.2.4"></script>
+  <script src="js/pages/screenshotUpload.js"></script>
+  <script src="js/pages/screenshotModule.js"></script>
+  <script src="js/pages/newScan.js?v=0.2.2"></script>
+  <script src="js/pages/scanProgress.js"></script>
+  <script src="js/pages/report.js?v=0.2.3"></script>
+  <script src="js/pages/fixReview.js"></script>
+  <script src="js/pages/verification.js"></script>
+  <script src="js/pages/history.js"></script>
+  <script src="js/pages/settings.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/pages/account.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

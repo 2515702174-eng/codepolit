@@ -1,0 +1,844 @@
+{
+  "manifestVersion": "1.0.0",
+  "benchmark": "codepilot-layout-holdout-v1",
+  "created": "2026-10-26",
+  "strategy": "current",
+  "strategyNotes": "Separate authored validation suite, not included in tuning benchmark; no evaluation has been run.",
+  "checks": [
+    "text-clipping",
+    "media-sizing",
+    "resource-failures",
+    "scroll-anomaly",
+    "box-model",
+    "table-overflow",
+    "click-target",
+    "motion-focus"
+  ],
+  "viewports": [
+    "desktop-1440",
+    "mobile-390"
+  ],
+  "grading": {
+    "matchKeys": [
+      "ruleId",
+      "target",
+      "viewport",
+      "reliability"
+    ],
+    "targetKinds": {
+      "document": "页面级发现，selector 为 html、rootCause 为 document-overflow；不与任何元素选择器匹配。",
+      "selector": "元素级发现，直接比较 finding.selector 与标注选择器（全部目标元素都带稳定 id）。",
+      "any": "只用于 forbidden/allowed_clues 的通配目标。"
+    },
+    "reliability": "只有 actual.reliability 落在 expected.allowedReliability 里才算命中。定位于正确目标但等级不在允许范围时记为 level_error，并计入严格统计的 FN，不再重复计为 FP。",
+    "severity": "严重度只记录、不参与命中判定（它是影响判断，不是检出判断）。",
+    "viewportEvidence": "跨视口合并后的发现通过 affectedViewports（缺失时回退 finding.viewport.id）判断该视口是否被覆盖；evidence.perViewport 只作为附加证据保存。"
+  },
+  "geometryTolerance": {
+    "px": 2,
+    "rationale": "与 backend/rules.py 的规则容差一致：getBoundingClientRect / scrollWidth 在不同缩放与亚像素取整下存在 1–2px 抖动，2px 以内不构成可判定差异。fixture 前提检查同样使用 2px，除非单项另有说明。"
+  },
+  "cases": [
+    {
+      "case_id": "h01-hidden-internal-text",
+      "order": 101,
+      "title": "内部滚动末端真实文本裁切",
+      "mechanism": "内部滚动末端真实文本裁切",
+      "category": "defect",
+      "file": "pages/h01-hidden-internal-text.html",
+      "performanceClass": "ordinary",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {
+            "waitReady": false,
+            "extraWaitMs": 0
+          },
+          "fixtureChecks": [
+            {
+              "id": "0",
+              "reason": "内部滚动末端真实文本裁切",
+              "kind": "element_clip_px",
+              "selector": "#hold-tail",
+              "axis": "vertical",
+              "minPx": 12
+            },
+            {
+              "id": "1",
+              "reason": "内部滚动末端真实文本裁切",
+              "kind": "element_visible_fraction",
+              "selector": "#hold-tail",
+              "op": "<=",
+              "value": 0.01
+            },
+            {
+              "id": "2",
+              "reason": "内部滚动末端真实文本裁切",
+              "kind": "js_metric",
+              "expr": "window.scrollY",
+              "op": "==",
+              "value": 0
+            },
+            {
+              "id": "no-page-overflow",
+              "kind": "page_overflow_max_px",
+              "maxPx": 2,
+              "reason": "Internal overflow is not root overflow."
+            }
+          ],
+          "expectedFindings": [
+            {
+              "id": "authored-defect",
+              "ruleIds": [
+                "text-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#hold-tail"
+              },
+              "allowedReliability": [
+                "confirmed"
+              ],
+              "rationale": "内部滚动末端真实文本裁切"
+            }
+          ],
+          "allowedClues": [
+            {
+              "ruleIds": [
+                "scroll-container-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#hold-tail"
+              },
+              "maxReliability": "suspected",
+              "reason": "Same text clipping constraint."
+            }
+          ],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "any"
+              },
+              "reliability": [
+                "confirmed"
+              ],
+              "reason": "Read-only geometry cannot confirm overlay intent."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "minSamples": 1,
+            "internalSamplesMin": 1
+          }
+        },
+        "mobile-390": {
+          "loadCondition": {
+            "waitReady": false,
+            "extraWaitMs": 0
+          },
+          "fixtureChecks": [
+            {
+              "id": "0",
+              "reason": "内部滚动末端真实文本裁切",
+              "kind": "element_clip_px",
+              "selector": "#hold-tail",
+              "axis": "vertical",
+              "minPx": 12
+            },
+            {
+              "id": "1",
+              "reason": "内部滚动末端真实文本裁切",
+              "kind": "element_visible_fraction",
+              "selector": "#hold-tail",
+              "op": "<=",
+              "value": 0.01
+            },
+            {
+              "id": "2",
+              "reason": "内部滚动末端真实文本裁切",
+              "kind": "js_metric",
+              "expr": "window.scrollY",
+              "op": "==",
+              "value": 0
+            },
+            {
+              "id": "no-page-overflow",
+              "kind": "page_overflow_max_px",
+              "maxPx": 2,
+              "reason": "Internal overflow is not root overflow."
+            }
+          ],
+          "expectedFindings": [
+            {
+              "id": "authored-defect",
+              "ruleIds": [
+                "text-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#hold-tail"
+              },
+              "allowedReliability": [
+                "confirmed"
+              ],
+              "rationale": "内部滚动末端真实文本裁切"
+            }
+          ],
+          "allowedClues": [
+            {
+              "ruleIds": [
+                "scroll-container-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#hold-tail"
+              },
+              "maxReliability": "suspected",
+              "reason": "Same text clipping constraint."
+            }
+          ],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "any"
+              },
+              "reliability": [
+                "confirmed"
+              ],
+              "reason": "Read-only geometry cannot confirm overlay intent."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "minSamples": 1,
+            "internalSamplesMin": 1
+          }
+        }
+      },
+      "manualReview": "Independent authored validation intent; freeze before execution, do not tune labels to detector output."
+    },
+    {
+      "case_id": "h02-valid-anonymous-nested-scroll",
+      "order": 102,
+      "title": "无ID嵌套滚动的正常布局",
+      "mechanism": "无ID嵌套滚动的正常布局",
+      "category": "valid",
+      "file": "pages/h02-valid-anonymous-nested-scroll.html",
+      "performanceClass": "ordinary",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {
+            "waitReady": false,
+            "extraWaitMs": 0
+          },
+          "fixtureChecks": [
+            {
+              "id": "0",
+              "reason": "无ID嵌套滚动的正常布局",
+              "kind": "js_metric",
+              "expr": "document.querySelectorAll(\"div\").length",
+              "op": ">=",
+              "value": 4
+            },
+            {
+              "id": "no-page-overflow",
+              "kind": "page_overflow_max_px",
+              "maxPx": 2,
+              "reason": "Internal overflow is not root overflow."
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "any"
+              },
+              "reliability": [
+                "confirmed"
+              ],
+              "reason": "Read-only geometry cannot confirm overlay intent."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "minSamples": 1
+          }
+        },
+        "mobile-390": {
+          "loadCondition": {
+            "waitReady": false,
+            "extraWaitMs": 0
+          },
+          "fixtureChecks": [
+            {
+              "id": "0",
+              "reason": "无ID嵌套滚动的正常布局",
+              "kind": "js_metric",
+              "expr": "document.querySelectorAll(\"div\").length",
+              "op": ">=",
+              "value": 4
+            },
+            {
+              "id": "no-page-overflow",
+              "kind": "page_overflow_max_px",
+              "maxPx": 2,
+              "reason": "Internal overflow is not root overflow."
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "any"
+              },
+              "reliability": [
+                "confirmed"
+              ],
+              "reason": "Read-only geometry cannot confirm overlay intent."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "minSamples": 1
+          }
+        }
+      },
+      "manualReview": "Independent authored validation intent; freeze before execution, do not tune labels to detector output."
+    },
+    {
+      "case_id": "h03-pointer-events-overlay",
+      "order": 103,
+      "title": "不接收指针的装饰覆盖",
+      "mechanism": "不接收指针的装饰覆盖",
+      "category": "valid",
+      "file": "pages/h03-pointer-events-overlay.html",
+      "performanceClass": "ordinary",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {
+            "waitReady": false,
+            "extraWaitMs": 0
+          },
+          "fixtureChecks": [
+            {
+              "id": "0",
+              "reason": "不接收指针的装饰覆盖",
+              "kind": "js_metric",
+              "expr": "document.elementFromPoint(70,40).id === \"hold-action\"",
+              "op": "==",
+              "value": 1
+            },
+            {
+              "id": "no-page-overflow",
+              "kind": "page_overflow_max_px",
+              "maxPx": 2,
+              "reason": "Internal overflow is not root overflow."
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "any"
+              },
+              "reliability": [
+                "confirmed"
+              ],
+              "reason": "Read-only geometry cannot confirm overlay intent."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "minSamples": 1
+          }
+        },
+        "mobile-390": {
+          "loadCondition": {
+            "waitReady": false,
+            "extraWaitMs": 0
+          },
+          "fixtureChecks": [
+            {
+              "id": "0",
+              "reason": "不接收指针的装饰覆盖",
+              "kind": "js_metric",
+              "expr": "document.elementFromPoint(70,40).id === \"hold-action\"",
+              "op": "==",
+              "value": 1
+            },
+            {
+              "id": "no-page-overflow",
+              "kind": "page_overflow_max_px",
+              "maxPx": 2,
+              "reason": "Internal overflow is not root overflow."
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "any"
+              },
+              "reliability": [
+                "confirmed"
+              ],
+              "reason": "Read-only geometry cannot confirm overlay intent."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "minSamples": 1
+          }
+        }
+      },
+      "manualReview": "Independent authored validation intent; freeze before execution, do not tune labels to detector output."
+    },
+    {
+      "case_id": "h04-valid-modal-overlay",
+      "order": 104,
+      "title": "正常弹层下的操作遮挡线索",
+      "mechanism": "正常弹层下的操作遮挡线索",
+      "category": "valid",
+      "file": "pages/h04-valid-modal-overlay.html",
+      "performanceClass": "ordinary",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {
+            "waitReady": false,
+            "extraWaitMs": 0
+          },
+          "fixtureChecks": [
+            {
+              "id": "0",
+              "reason": "正常弹层下的操作遮挡线索",
+              "kind": "covered_points",
+              "target": "#hold-action",
+              "cover": "#hold-cover"
+            },
+            {
+              "id": "no-page-overflow",
+              "kind": "page_overflow_max_px",
+              "maxPx": 2,
+              "reason": "Internal overflow is not root overflow."
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#hold-action"
+              },
+              "maxReliability": "suspected",
+              "reason": "Expected background blocking by authored dialog."
+            }
+          ],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "any"
+              },
+              "reliability": [
+                "confirmed"
+              ],
+              "reason": "Read-only geometry cannot confirm overlay intent."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "minSamples": 1
+          }
+        },
+        "mobile-390": {
+          "loadCondition": {
+            "waitReady": false,
+            "extraWaitMs": 0
+          },
+          "fixtureChecks": [
+            {
+              "id": "0",
+              "reason": "正常弹层下的操作遮挡线索",
+              "kind": "covered_points",
+              "target": "#hold-action",
+              "cover": "#hold-cover"
+            },
+            {
+              "id": "no-page-overflow",
+              "kind": "page_overflow_max_px",
+              "maxPx": 2,
+              "reason": "Internal overflow is not root overflow."
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#hold-action"
+              },
+              "maxReliability": "suspected",
+              "reason": "Expected background blocking by authored dialog."
+            }
+          ],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "any"
+              },
+              "reliability": [
+                "confirmed"
+              ],
+              "reason": "Read-only geometry cannot confirm overlay intent."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "minSamples": 1
+          }
+        }
+      },
+      "manualReview": "Independent authored validation intent; freeze before execution, do not tune labels to detector output."
+    },
+    {
+      "case_id": "h05-persistent-occlusion",
+      "order": 105,
+      "title": "持续遮挡保持疑似等级",
+      "mechanism": "持续遮挡保持疑似等级",
+      "category": "defect",
+      "file": "pages/h05-persistent-occlusion.html",
+      "performanceClass": "ordinary",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {
+            "waitReady": false,
+            "extraWaitMs": 0
+          },
+          "fixtureChecks": [
+            {
+              "id": "0",
+              "reason": "持续遮挡保持疑似等级",
+              "kind": "covered_points",
+              "target": "#hold-action",
+              "cover": "#hold-cover"
+            },
+            {
+              "id": "no-page-overflow",
+              "kind": "page_overflow_max_px",
+              "maxPx": 2,
+              "reason": "Internal overflow is not root overflow."
+            }
+          ],
+          "expectedFindings": [
+            {
+              "id": "authored-defect",
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#hold-action"
+              },
+              "allowedReliability": [
+                "suspected"
+              ],
+              "rationale": "持续遮挡保持疑似等级"
+            }
+          ],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "any"
+              },
+              "reliability": [
+                "confirmed"
+              ],
+              "reason": "Read-only geometry cannot confirm overlay intent."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "minSamples": 1
+          }
+        },
+        "mobile-390": {
+          "loadCondition": {
+            "waitReady": false,
+            "extraWaitMs": 0
+          },
+          "fixtureChecks": [
+            {
+              "id": "0",
+              "reason": "持续遮挡保持疑似等级",
+              "kind": "covered_points",
+              "target": "#hold-action",
+              "cover": "#hold-cover"
+            },
+            {
+              "id": "no-page-overflow",
+              "kind": "page_overflow_max_px",
+              "maxPx": 2,
+              "reason": "Internal overflow is not root overflow."
+            }
+          ],
+          "expectedFindings": [
+            {
+              "id": "authored-defect",
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#hold-action"
+              },
+              "allowedReliability": [
+                "suspected"
+              ],
+              "rationale": "持续遮挡保持疑似等级"
+            }
+          ],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "any"
+              },
+              "reliability": [
+                "confirmed"
+              ],
+              "reason": "Read-only geometry cannot confirm overlay intent."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "minSamples": 1
+          }
+        }
+      },
+      "manualReview": "Independent authored validation intent; freeze before execution, do not tune labels to detector output."
+    },
+    {
+      "case_id": "h06-transient-overlay",
+      "order": 106,
+      "title": "延迟移除的短暂覆盖",
+      "mechanism": "延迟移除的短暂覆盖",
+      "category": "valid",
+      "file": "pages/h06-transient-overlay.html",
+      "performanceClass": "ordinary",
+      "viewports": {
+        "desktop-1440": {
+          "loadCondition": {
+            "waitReady": false,
+            "extraWaitMs": 1000
+          },
+          "fixtureChecks": [
+            {
+              "id": "0",
+              "reason": "延迟移除的短暂覆盖",
+              "kind": "js_metric",
+              "expr": "document.querySelector(\"#hold-cover\") === null",
+              "op": "==",
+              "value": 1
+            },
+            {
+              "id": "no-page-overflow",
+              "kind": "page_overflow_max_px",
+              "maxPx": 2,
+              "reason": "Internal overflow is not root overflow."
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "any"
+              },
+              "reliability": [
+                "confirmed"
+              ],
+              "reason": "Read-only geometry cannot confirm overlay intent."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "minSamples": 1
+          }
+        },
+        "mobile-390": {
+          "loadCondition": {
+            "waitReady": false,
+            "extraWaitMs": 1000
+          },
+          "fixtureChecks": [
+            {
+              "id": "0",
+              "reason": "延迟移除的短暂覆盖",
+              "kind": "js_metric",
+              "expr": "document.querySelector(\"#hold-cover\") === null",
+              "op": "==",
+              "value": 1
+            },
+            {
+              "id": "no-page-overflow",
+              "kind": "page_overflow_max_px",
+              "maxPx": 2,
+              "reason": "Internal overflow is not root overflow."
+            }
+          ],
+          "expectedFindings": [],
+          "allowedClues": [],
+          "forbiddenFindings": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "any"
+              },
+              "reliability": [
+                "confirmed"
+              ],
+              "reason": "Read-only geometry cannot confirm overlay intent."
+            }
+          ],
+          "expectedCoverage": {
+            "stable": true,
+            "minSamples": 1
+          }
+        }
+      },
+      "manualReview": "Independent authored validation intent; freeze before execution, do not tune labels to detector output."
+    }
+  ],
+  "rootLabels": {
+    "h01-hidden-internal-text": {
+      "desktop-1440": [
+        {
+          "id": "h01-hidden-internal-text:root",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "text-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#hold-tail"
+              }
+            }
+          ]
+        }
+      ],
+      "mobile-390": [
+        {
+          "id": "h01-hidden-internal-text:root",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "text-clipping"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#hold-tail"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "h02-valid-anonymous-nested-scroll": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "h03-pointer-events-overlay": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "h04-valid-modal-overlay": {
+      "desktop-1440": [],
+      "mobile-390": []
+    },
+    "h05-persistent-occlusion": {
+      "desktop-1440": [
+        {
+          "id": "h05-persistent-occlusion:root",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#hold-action"
+              }
+            }
+          ]
+        }
+      ],
+      "mobile-390": [
+        {
+          "id": "h05-persistent-occlusion:root",
+          "symptoms": [
+            {
+              "ruleIds": [
+                "occlusion"
+              ],
+              "target": {
+                "kind": "selector",
+                "selector": "#hold-action"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "h06-transient-overlay": {
+      "desktop-1440": [],
+      "mobile-390": []
+    }
+  },
+  "rootLabelReviewStatus": "pending human review"
+}

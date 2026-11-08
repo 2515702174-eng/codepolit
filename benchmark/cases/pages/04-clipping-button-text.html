@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>04 按钮文字被裁切</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:100%}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  /* 缺陷：固定宽度 + nowrap + overflow:hidden 裁掉按钮文案 */
+  #case04-button{display:block;width:132px;height:40px;padding:0 8px;white-space:nowrap;overflow:hidden;text-align:left;
+    font:16px/38px inherit;border:1px solid #94a3b8;background:#f8fafc;color:#111827}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 data-testid="case04-title">按钮文字被固定尺寸裁切</h1>
+  <p class="note" data-testid="case04-note">说明：按钮宽度固定 132px，文案不能换行且溢出被隐藏，用户看不到“确认收货地址”等关键动作词。</p>
+  <button id="case04-button" type="button" data-testid="case04-button">立即提交完整订单并确认收货地址</button>
+</main>
+</body>
+</html>

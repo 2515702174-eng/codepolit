@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>02 content-box 表单溢出</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{max-width:900px;margin:0 auto;padding:24px}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  form{margin:0}
+  label{display:block;font-size:14px;margin:0 0 6px}
+  /* 缺陷：width:100% 与 content-box 的 padding/border 相加后超出父容器 */
+  #case02-field{display:block;width:100%;box-sizing:content-box;padding:10px 20px;border:2px solid #94a3b8;font:16px/1.4 inherit;background:#fff}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 data-testid="case02-title">content-box 下 width:100% 加内边距溢出</h1>
+  <p class="note" data-testid="case02-note">说明：输入框使用 content-box，宽度 100% 之外还要加上左右各 20px 内边距与 2px 边框，实际宽度超出父容器与视口。</p>
+  <form action="#" method="get">
+    <label for="case02-field">收货地址</label>
+    <input id="case02-field" name="address" type="text" value="示例地址 1 号" data-testid="case02-field">
+  </form>
+</main>
+</body>
+</html>

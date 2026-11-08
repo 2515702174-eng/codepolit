@@ -1,0 +1,13 @@
+{
+  "scope": "Mechanism demonstrations only; no CodePilot implementation exists in workspace",
+  "pytest": "Bundled pytest not available; not executed",
+  "pydantic": {
+    "version": "2.14.1",
+    "result": {
+      "user_id": 123
+    },
+    "alias_accepted": true,
+    "numeric_string_coerced": true,
+    "extra_field_ignored": true
+  }
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>16 本地字体延迟加载引起重排</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:640px}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  @font-face{font-family:"CaseBenchSlow";src:url("/assets/fonts/DejaVuSans.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+  #case16-measure{display:inline-block;max-width:100%;white-space:nowrap;padding:4px 8px;background:#f8fafc;border:1px solid #d5d9e0;
+    font-family:"CaseBenchSlow",sans-serif;font-size:30px;line-height:1.3}
+  #case16-body{margin:16px 0 0}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 data-testid="case16-title">本地字体延迟加载</h1>
+  <p class="note" data-testid="case16-note">说明：使用项目内本地字体，服务端延迟约 900ms 返回。字体加载完成后文字宽度变化引起重排，但最终布局仍在视口内。</p>
+  <p><span id="case16-measure" data-testid="case16-measure">Order summary</span></p>
+  <p id="case16-body" data-testid="case16-body">正文使用系统字体，与标题保持一致的可读性。</p>
+</main>
+<script>
+(function () {
+  window.__case16 = { initialWidth: null, finalWidth: null, fontLoaded: false, loadedAt: null };
+  var measure = document.getElementById('case16-measure');
+  // 首帧（回退字体）宽度；字体换入后同一元素宽度会变化，用于确认重排确实发生。
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      window.__case16.initialWidth = Math.round(measure.getBoundingClientRect().width);
+      window.__case16.initialFont = getComputedStyle(measure).fontFamily;
+    });
+  });
+  document.fonts.ready.then(function () {
+    window.__case16.finalWidth = Math.round(measure.getBoundingClientRect().width);
+    window.__case16.fontLoaded = document.fonts.check('30px "CaseBenchSlow"');
+    window.__case16.loadedAt = Math.round(performance.now());
+    document.documentElement.setAttribute('data-fixture-ready', '1');
+  });
+})();
+</script>
+</body>
+</html>

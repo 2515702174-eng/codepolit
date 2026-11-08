@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>18 滚动触发追加内容并含真实缺陷</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0}
+  body{font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif;color:#111827;background:#fff}
+  .page{padding:16px;max-width:100%}
+  h1{font-size:20px;line-height:1.4;margin:0 0 8px}
+  .note{margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563}
+  #case18-spacer{height:1800px;background:repeating-linear-gradient(180deg,#f8fafc 0 40px,#eef2f7 40px 80px)}
+  /* 缺陷：追加区域里固定高度裁切多行说明，只有滚动到该区域附近才能采到 */
+  #case18-late-summary{width:min(420px,100%);height:48px;padding:6px;overflow:hidden;background:#fff7ed;border:1px solid #fdba74;font:14px/1.5 inherit}
+  #case18-late-note{margin:8px 0 0;font-size:13px;color:#4b5563}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 data-testid="case18-title">滚动追加内容并包含真实缺陷</h1>
+  <p class="note" data-testid="case18-note">说明：页面滚动后追加约 900px 内容，追加区域里的说明文字被固定高度裁切。该问题只出现在页面下方，需要滚动采样才能覆盖。</p>
+  <div id="case18-spacer" data-testid="case18-spacer" aria-hidden="true"></div>
+  <div id="case18-feed" data-testid="case18-feed"></div>
+</main>
+<script>
+(function () {
+  window.__case18 = { appended: false, appendedAt: null, scrolls: 0 };
+  var feed = document.getElementById('case18-feed');
+  function filler(height) {
+    var box = document.createElement('div');
+    box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = 'height:' + height + 'px;background:#f3f4f6;margin-top:12px';
+    return box;
+  }
+  function append() {
+    if (window.__case18.appended) return;
+    var block = document.createElement('section');
+    block.id = 'case18-late-block';
+    block.setAttribute('data-testid', 'case18-late-block');
+    block.innerHTML = '<h2 style="font-size:16px;margin:16px 0 8px">加载完成后的补充说明</h2>';
+    feed.appendChild(block);
+    feed.appendChild(filler(300));
+    var summary = document.createElement('div');
+    summary.id = 'case18-late-summary';
+    summary.setAttribute('data-testid', 'case18-late-summary');
+    summary.textContent = '补充说明：追加的这段条款本应完整展示四行以上，但容器高度固定并隐藏溢出，用户只能看到前两行，也没有展开入口，关键条款因此不可见。';
+    feed.appendChild(summary);
+    var note = document.createElement('p');
+    note.id = 'case18-late-note';
+    note.setAttribute('data-testid', 'case18-late-note');
+    note.textContent = '以上为滚动追加的内容，页面高度在追加后增长。';
+    feed.appendChild(note);
+    feed.appendChild(filler(500));
+    window.__case18.appended = true;
+    window.__case18.appendedAt = Math.round(performance.now());
+    document.documentElement.setAttribute('data-fixture-ready', '1');
+  }
+  window.addEventListener('scroll', function () {
+    window.__case18.scrolls += 1;
+    if (window.scrollY > 150) append();
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
