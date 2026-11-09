@@ -17,9 +17,6 @@ ENV/
 # Local environment and credentials; keep shareable templates
 .env
 .env.*
-!.env.example
-!.env.sample
-!.env.template
 .envrc
 /secrets/
 /.secrets/
@@ -84,3 +81,56 @@ Desktop.ini
 /logs/
 /tmp/
 /temp/
+
+# Repository cleanup: personal skills and internal specifications
+/skills/
+/SKILL.md
+/CONSISTENCY.md
+/DESIGN_PLAN.md
+/DESIGN_SYSTEM.md
+*规范*.md
+*约定*.md
+
+# Personal images; retain production assets and test fixtures
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.bmp
+*.ico
+*.svg
+!/frontend/assets/
+!/frontend/assets/**
+!/benchmark/cases/assets/
+!/benchmark/cases/assets/**
+!/backend/benchmark/cases/assets/
+!/backend/benchmark/cases/assets/**
+!/tests/fixtures/
+!/tests/fixtures/**
+
+# Browser, scan and runtime output
+.vscode/
+*.iml
+.browser-data/
+playwright-report/
+test-results/
+.playwright/
+/constellation-web/data/
+/constellation-web/maintenance/
+/review-evidence/
+/backend/tmp/
+/backend/benchmark/tmp/
+*.sqlite3
+*.sqlite
+*.db
+*.error.log
+
+# Generated distributions and local archives
+dist/
+build/
+*.zip
+
+# Private key material
+*.pem
+*.key
