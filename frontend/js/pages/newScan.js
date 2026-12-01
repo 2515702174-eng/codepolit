@@ -10,7 +10,8 @@
 
   pages.newScan = {
     title: '新建审查',
-    render: function (root) {
+    render: async function (root) {
+      var requestedHash=location.hash;
       var designMode = location.hash.split('?')[0] === '#/scan/design';
       var moduleTitle = designMode ? 'AI 同质化审查' : '传统布局审查';
       var moduleIntro = designMode
@@ -28,6 +29,13 @@
       } catch (e) {
         prefill = null;
       }
+      var projectId=new URLSearchParams(location.hash.split('?')[1]||'').get('project');
+      if(projectId){
+        root.innerHTML='<p role="status">正在加载项目扫描配置…</p>';
+        try{var project=await CodePilot.projectService.get(projectId);if(project.status!=='active')throw new Error('项目已归档，请先恢复项目。');prefill={url:project.url,viewports:project.viewports};var retryId=new URLSearchParams(location.hash.split('?')[1]||'').get('retry');if(retryId){var retry=await CodePilot.scanService.getScan(retryId);if(retry.projectId!==projectId)throw new Error('扫描不属于当前项目。');prefill={url:retry.url,viewports:retry.viewports,checks:retry.checks};}}
+        catch(e){root.textContent=e.message;return;}
+      }
+      if(location.hash!==requestedHash)return;
       var prefillViewports = prefill && prefill.viewports ? prefill.viewports : null;
       var prefillChecks = prefill && prefill.checks ? prefill.checks : null;
 
@@ -103,6 +111,7 @@
         '<p>结果保存在本机，不泄露个人资料，也不修改网站。公网模式仅允许 80/443 端口；检查本机页面需通过 -AllowLoopback 启动。</p></details></div>';
 
       bindForm(root);
+      if(projectId){root.querySelector('#choose-html-btn').disabled=true;root.querySelector('#choose-html-btn').title='项目扫描使用网站 URL';}
     }
   };
 
@@ -309,7 +318,7 @@
             viewports: picked.viewports,
             checks: picked.checks
           })
-        : CodePilot.scanService.createScan({ name: ui.$('#scan-name', root).value.trim(), url: urlInput.value.trim(), viewports: picked.viewports, checks: picked.checks, simulate: simulate });
+        : CodePilot.scanService.createScan({ projectId:new URLSearchParams(location.hash.split('?')[1]||'').get('project'), name: ui.$('#scan-name', root).value.trim(), url: urlInput.value.trim(), viewports: picked.viewports, checks: picked.checks, simulate: simulate });
 
       request
         .then(function (scan) {

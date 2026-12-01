@@ -86,6 +86,7 @@ Desktop.ini
 /skills/
 /SKILL.md
 /CONSISTENCY.md
+!/CONSISTENCY.md
 /DESIGN_PLAN.md
 /DESIGN_SYSTEM.md
 *规范*.md
@@ -134,3 +135,6 @@ build/
 # Private key material
 *.pem
 *.key
+
+# Isolated local verification dependencies
+/.test-deps/

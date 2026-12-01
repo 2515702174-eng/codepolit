@@ -4,7 +4,12 @@
 
   var CodePilot = (global.CodePilot = global.CodePilot || {});
 
-  var ROUTES = [
+  var ROUTES = [ {id:'start',path:'#/start'}, {id:'editor-2d',path:'#/editor-2d'},
+    {id:'backend-reliability',path:'#/backend-reliability'},
+    {id:'backend-review',path:'#/backend-review'},
+    {id:'projects',path:'#/projects'},
+    {id:'projects',path:'#/project'},
+    {id:'projects',path:'#/project/new'},
     {id:'account',path:'#/account'},
     {id:'account',path:'#/login'},
     {id:'account',path:'#/register'},
@@ -22,7 +27,10 @@
   ];
 
   // 路由 id → 页面渲染对象 key（CodePilot.pages 中的键）
-  var PAGE_KEY = {
+  var PAGE_KEY = { start:'start', 'editor-2d':'editor2d',
+    'backend-reliability':'backendReview',
+    'backend-review':'backendReview',
+    projects:'projects',
     account:'account',
     dashboard: 'dashboard',
     'screenshot-images': 'screenshotImages',
@@ -38,7 +46,10 @@
   };
 
   // 导航高亮 key
-  var NAV_KEY = {
+  var NAV_KEY = { 'editor-2d':'editor-2d',
+    'backend-reliability':'backend-reliability',
+    'backend-review':'backend-review',
+    projects:'projects',
     'screenshot-images': 'screenshot-images',
     'screenshot-upload': 'screenshot-images',
     dashboard: 'dashboard',
@@ -74,8 +85,8 @@
       var renderId = this.renderId = (this.renderId || 0) + 1;
       var hash = location.hash;
       if (!hash || hash === '#' || hash === '#/') {
-        history.replaceState(null, '', '#/dashboard');
-        hash = '#/dashboard';
+        history.replaceState(null, '', '#/start');
+        hash = '#/start';
       }
 
       var path = hash.split('?')[0];
@@ -95,6 +106,10 @@
         if (renderId !== this.renderId) return;
       }
 
+      if (CodePilot.user && ['#/login','#/register'].indexOf(path)!==-1) {
+        history.replaceState(null,'','#/start'); path='#/start';
+      }
+
       // 每次渲染后同步顶栏用户入口（登录/退出后头像与用户名随之更新）
       if (CodePilot.app && CodePilot.app.renderUserChip) {
         CodePilot.app.renderUserChip();
@@ -111,8 +126,8 @@
 
       // 未知路由：回到总览
       if (!route) {
-        history.replaceState(null, '', '#/dashboard');
-        path = '#/dashboard';
+        history.replaceState(null, '', '#/start');
+        path = '#/start';
         route = findRoute(path);
       }
 
@@ -120,6 +135,8 @@
       var wasAuthScreen = document.body.classList.contains('is-auth');
       var authScreen = route.id === 'account' && !CodePilot.user;
       document.body.classList.toggle('is-auth', authScreen);
+      var standalone = route.id === 'start' || route.id === 'editor-2d';
+      document.body.classList.toggle('is-standalone', standalone);
 
       var page = CodePilot.pages[PAGE_KEY[route.id]];
       if (route.id==='account') page.title=CodePilot.user?'个人中心':(path==='#/register'?'注册':'登录');
@@ -128,8 +145,10 @@
         return;
       }
 
+      if (typeof this.pageCleanup === 'function') this.pageCleanup();
+      this.pageCleanup = null;
       view.innerHTML = '';
-      if (!CodePilot.config.DEMO_MODE && route.id !== 'account') {
+      if (!CodePilot.config.DEMO_MODE && ['account','start','editor-2d'].indexOf(route.id)===-1) {
         view.innerHTML = '<div class="page"><p role="status">正在读取本地审查记录…</p></div>';
         try {
           await CodePilot.store.refresh();
@@ -149,11 +168,11 @@
       if (!CodePilot.config.DEMO_MODE && (route.id === 'fix' || route.id === 'verification')) {
         view.innerHTML = '<div class="page"><h1 class="page-title">后续阶段能力</h1><p>本版本提供真实布局检测、截图和报告，尚未接入自动修复与修复验证。</p><a class="btn btn--primary" href="#/report">返回审查报告</a></div>';
       } else {
-        page.render(view);
+        this.pageCleanup = page.render(view);
       }
 
       // 从账号页进入工作台时，让导航与工作区从画面两侧相向入场。
-      if (wasAuthScreen && !authScreen) {
+      if (wasAuthScreen && !authScreen && !standalone) {
         document.body.classList.remove('is-workspace-entering');
         void document.body.offsetWidth;
         document.body.classList.add('is-workspace-entering');

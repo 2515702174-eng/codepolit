@@ -10,7 +10,8 @@
   <link rel="stylesheet" href="css/base.css?v=0.2.1">
   <link rel="stylesheet" href="css/components.css?v=0.2.1">
   <link rel="stylesheet" href="css/pages.css?v=0.2.4">
-</head>
+  <link rel="stylesheet" href="css/backend-review.css?v=0.3.0">
+<link rel="stylesheet" href="css/editor-2d.css"><link rel="stylesheet" href="css/product-start.css"></head>
 <body class="workspace-morph-disabled">
   <a class="skip-link" href="#main">跳到主内容</a>
 
@@ -55,6 +56,7 @@
 
       <nav class="nav" aria-label="工作台导航">
         <span class="nav-label">工作台</span>
+        <a class="nav-item" href="#/projects" data-nav="projects"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" class="icon" aria-hidden="true"><path d="M2 4h5l2 2h5v7H2z"/></svg>Projects</a>
         <a class="nav-item" href="#/dashboard" data-nav="dashboard">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" class="icon" aria-hidden="true"><path d="M2.5 13.5v-9M7 13.5V8M11.5 13.5V5.5M14 13.5h-12"/></svg>
           总览
@@ -91,12 +93,15 @@
           图片上传
         </a>
 
+        <span class="nav-label">后端与工程审查</span>
+        <a class="nav-item" href="#/backend-review" data-nav="backend-review">接口与权限安全</a>
+        <a class="nav-item" href="#/backend-reliability" data-nav="backend-reliability">数据与运行可靠性</a>
         <span class="nav-label">其他</span>
         <a class="nav-item" href="#/settings" data-nav="settings">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/></svg>
           设置
         </a>
-      </nav>
+      <a class="nav-item" href="#/start" data-nav="start">切换功能区</a></nav>
 
       <div class="sidebar-foot">
         <div class="row" id="sidebar-demo"></div>
@@ -148,8 +153,14 @@
   <script src="js/pages/verification.js"></script>
   <script src="js/pages/history.js"></script>
   <script src="js/pages/settings.js"></script>
-  <script src="js/router.js"></script>
+<script src="js/editor2d/model.js"></script><script src="js/editor2d/components.js"></script><script src="js/editor2d/runtime.js"></script><script src="js/editor2d/extras.js"></script><script src="js/editor2d/source-parsers.bundle.js"></script><script src="js/editor2d/images.js"></script><script src="js/editor2d/importer.js"></script><script src="js/editor2d/editor.js"></script><script src="js/pages/start.js"></script><script src="js/router.js"></script>
   <script src="js/pages/account.js"></script>
+  <script src="js/services/projectService.js"></script>
+  <script src="js/pages/projects.js"></script>
+  <script src="js/pages/userCenter.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/services/backendReviewService.js"></script>
+  <script src="js/services/reviewImport.js"></script>
+  <script src="js/pages/backendReview.js"></script>
 </body>
 </html>

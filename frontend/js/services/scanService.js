@@ -49,7 +49,7 @@
       }
       return CodePilot.api.request('/scans', {
         method: 'POST',
-        body: JSON.stringify({ name: input.name || '', url: input.url, viewports: input.viewports, checks: input.checks })
+        body: JSON.stringify({ projectId: input.projectId || null, name: input.name || '', url: input.url, viewports: input.viewports, checks: input.checks })
       });
     },
 

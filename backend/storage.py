@@ -14,6 +14,11 @@ class Repository:
         self.path = data / 'scans.sqlite3'
         with self.connect() as db:
             db.execute('CREATE TABLE IF NOT EXISTS scans (id TEXT PRIMARY KEY, created TEXT, body TEXT NOT NULL)')
+            db.execute('CREATE TABLE IF NOT EXISTS usage_ledger(id TEXT PRIMARY KEY, owner TEXT, created TEXT, status TEXT)')
+            db.execute('CREATE TABLE IF NOT EXISTS notifications(id TEXT PRIMARY KEY, owner TEXT, status TEXT, created TEXT, is_read INTEGER DEFAULT 0)')
+            db.execute("INSERT OR IGNORE INTO usage_ledger SELECT id,json_extract(body,'$.ownerId'),created,json_extract(body,'$.status') FROM scans")
+            db.execute('CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, owner TEXT NOT NULL, url TEXT NOT NULL, body TEXT NOT NULL, UNIQUE(owner,url))')
+            db.execute("CREATE INDEX IF NOT EXISTS scans_project ON scans(json_extract(body,'$.projectId'))")
         # A terminated local process cannot resume a browser task.
         for scan in self.history():
             if scan['status'] in ('queued', 'running'):
@@ -31,6 +36,12 @@ class Repository:
 
     def save(self, scan):
         with self.connect() as db:
+            if scan.get('projectId'):
+                if not db.execute('SELECT 1 FROM projects WHERE id=? AND owner=?',(scan['projectId'],scan.get('ownerId'))).fetchone():
+                    scan['projectId']=None
+            db.execute('INSERT INTO usage_ledger VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET status=excluded.status', (scan['id'],scan.get('ownerId'),scan['createdAt'],scan['status']))
+            if scan['status'] in ('completed','failed','timeout','partial') and scan.get('ownerId'):
+                db.execute('INSERT OR IGNORE INTO notifications(id,owner,status,created) VALUES(?,?,?,?)',(scan['id'],scan['ownerId'],scan['status'],scan['createdAt']))
             db.execute('INSERT OR REPLACE INTO scans VALUES (?, ?, ?)', (scan['id'], scan['createdAt'], json.dumps(scan, ensure_ascii=False)))
 
     def get(self, scan_id):

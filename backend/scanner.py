@@ -255,14 +255,14 @@ class ScanManager:
         await self.browsers.start()
         await self.imports.start()
 
-    def create(self, url, viewports, checks, name='', owner_id=None):
+    def create(self, url, viewports, checks, name='', owner_id=None, project_id=None):
         if len(self.tasks) >= 8:
             raise ValueError('任务队列已满，请稍后重试。')
         scan_id = uuid4().hex
         design_checks = set(DESIGN_ENTRY_CHECKS)
         module = 'design' if set(checks).issubset(design_checks) else ('mixed' if set(checks) & design_checks else 'geometry')
         scan = {'id':scan_id, 'name':name.strip() or url.split('/')[2], 'url':url, 'status':'queued',
-                'module':module, 'inputSource':'url',
+                'module':module, 'inputSource':'url', 'projectId':project_id,
                 'viewports':viewports,'checks':checks,'createdAt':now(),'demo':False,'ownerId':owner_id,
                 'findingsCount':0,'fixVerifiedCount':0,'stage':'prepare','progress':0,
                 'findings':[],'rawRuleHits':[],'screenshots':[],'coverage':[],'warnings':[]}

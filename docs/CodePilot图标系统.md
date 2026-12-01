@@ -11,6 +11,10 @@
 
 ## 分类
 
+后端分类和二十领域扩展：contract（契约）、identity（认证）、ownership（归属）、fields（字段）、database（存储/模型）、inputBoundary（输入边界）、callback（回调）、agent（工具边界）、workflow（闭环）、stateMachine（状态图）、consistency（一致性）、recovery（恢复）、job（异步）、budget（预算）、environment（环境）、supplyChain（依赖）、deployment（发布恢复）、observability（观测）、regression（回归）。Projects 使用 folder；两类后端工作台分别使用 shield / database。
+
+这些图标与现有 Calibration 组件共享同一生成函数。后端目录中的 iconName 只是固定图标键，前端不接受材料提供 SVG；模块导航、标题和报告都从 ui.icon() 取图。仍保留文字标签，图形对读屏隐藏，不单靠图标表达分类或状态。
+
 - 品牌与导航：`logo`、`chart`、`scan`、`doc`、`clock`、`settings`。
 - 审查对象：`monitor`、`phone`、`overflow`、`bounds`、`layers`、`responsive`、`eye`。
 - 操作：`plus`、`arrowLeft`、`external`、`upload`、`copy`、`play`、`refresh`、`wrench`。

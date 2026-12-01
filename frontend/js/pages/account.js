@@ -12,7 +12,7 @@
   // 全屏账号界面：真实表单覆盖在 P1 几何背景上，不使用截图冒充交互。
   function authMarkup(register) {
     var title=register?'创建账号':'登录';
-    var lead=register?'创建账号，保存并管理你的网页审查。':'使用账号保存并管理你的网页审查。';
+    var lead=register?'创建账号，开始网页审查或可视化搭建。':'登录后选择网页审查或可视化搭建。';
     var action=register?'注册并登录':'登录';
     var switchLead=register?'已有账号':'还没有账号？';
     var switchLink=register?'去登录':'创建新账号';
@@ -40,8 +40,8 @@
       '          <p class="auth-lead">'+lead+'</p>' +
       '        </div>' +
       '        <div class="auth-fields">' +
-      '          <label class="auth-field"><input name="username" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_\\u4e00-\\u9fa5]+" placeholder=" " required><span class="auth-floating-label">用户名</span>' +
-      '            <span class="field-hint">3–32 位，支持中文、字母、数字和下划线，不能包含空格或特殊字符</span>' +
+      '          <label class="auth-field"><input name="username" autocomplete="username" minlength="3" maxlength="254" placeholder=" " required><span class="auth-floating-label">邮箱或用户名</span>' +
+      '            <span class="field-hint">新用户可使用邮箱注册；已有账户继续使用用户名登录</span>' +
       '          </label>' +
       '          <label class="auth-field auth-field--password"><input name="password" type="password" autocomplete="'+autocomplete+'" minlength="6" maxlength="12" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{6,12}" title="6–12 位，需同时包含大写字母、小写字母和数字" placeholder=" " required><span class="auth-floating-label">密码</span>' +
       '            <button class="auth-password-toggle" type="button" aria-label="显示密码" aria-pressed="false">'+eyeIcon()+'</button>' +
@@ -96,7 +96,7 @@
       errorEl.textContent='';
       try {
         cp.user=await cp.api.request('/auth/'+(register?'register':'login'),{method:'POST',body:JSON.stringify({username:form.elements.username.value,password:form.elements.password.value})});
-        cp.clearAccountState(); leaveAuth('#/dashboard');
+        cp.clearAccountState(); leaveAuth('#/start');
       } catch(err) { errorEl.textContent=err.message; }
       finally { button.disabled=false; button.removeAttribute('aria-busy'); }
     };
@@ -114,6 +114,7 @@
   cp.pages.account={title:'个人中心',render:function (root) {
     var user=cp.user;
     if (user) {
+      if (cp.renderUserCenter) { cp.renderUserCenter(root); return; }
       root.innerHTML='<div class="page account-page"><h1 class="page-title">个人中心</h1><section class="panel"><div class="panel-body"><h2>'+ui.escapeHtml(user.username)+'</h2><p>注册时间：'+new Date(user.createdAt*1000).toLocaleDateString()+'</p><p>你的审查记录、报告和截图仅对当前账号开放。</p><a class="btn btn--primary" href="#/scan/new">开始审查</a> <button class="btn btn--ghost" id="logout">退出登录</button><p id="account-error" role="alert"></p></div></section></div>';
       root.querySelector('#logout').onclick=async function () {
         try { await cp.api.request('/logout',{method:'POST'}); cp.user=null; cp.clearAccountState(); navigate('#/login'); }

@@ -24,7 +24,7 @@ from starlette.concurrency import run_in_threadpool
 
 
 class Credentials(BaseModel):
-    username: str = Field(min_length=3,max_length=32,pattern=r'^[A-Za-z0-9_\u4e00-\u9fa5]+$')
+    username: str = Field(min_length=3,max_length=254)
     password: str = Field(min_length=6,max_length=12)
 
     @field_validator('password')
@@ -36,6 +36,7 @@ class Credentials(BaseModel):
 
 
 class ScanInput(BaseModel):
+    projectId: str | None = Field(default=None, max_length=32)
     name: str = Field(default='', max_length=120)
     model_config = ConfigDict(extra='forbid')
     url: str = Field(min_length=1,max_length=2048)
@@ -83,6 +84,12 @@ def create_app(data_dir=DATA, allow_loopback=None):
     async def lifespan(app):
         app.state.repo = Repository(data_dir)
         auth.initialize(app.state.repo)
+        from .backend_review.config import Settings
+        from .backend_review.repository import ReviewRepository
+        from .backend_review.manager import ReviewManager
+        app.state.backend_review_repository = ReviewRepository(app.state.repo, Settings.load())
+        app.state.backend_review_manager = ReviewManager(app.state.backend_review_repository)
+        await app.state.backend_review_manager.start()
         app.state.manager = ScanManager(app.state.repo,allow_loopback)
         # Expired/orphaned imports are cleaned at startup and then periodically.
         app.state.cleanup_task = None
@@ -100,6 +107,7 @@ def create_app(data_dir=DATA, allow_loopback=None):
                 with suppress(asyncio.CancelledError):
                     await app.state.cleanup_task
             await app.state.manager.close()
+            await app.state.backend_review_manager.close()
 
     async def _periodic_cleanup(repo):
         # Keeping the original HTML for the retention window is all the import
@@ -146,6 +154,12 @@ def create_app(data_dir=DATA, allow_loopback=None):
     def account_action(action:str, body:Credentials, request:Request):
         if action not in ('register','login'):
             raise HTTPException(404)
+        identity=body.username.lower().strip()
+        if action=='register' and '@' in identity:
+            from .user_center import valid_email
+            valid_email(identity)
+        elif action=='register' and not re.fullmatch(r'[A-Za-z0-9_\u4e00-\u9fa5]{3,32}',identity):
+            raise HTTPException(422,'用户名格式无效。')
         token = auth.sign_in(app.state.repo,body.username.lower(),body.password,
                              action=='register',request.client.host)
         response = JSONResponse(auth.authenticate(app.state.repo,token))
@@ -177,7 +191,11 @@ def create_app(data_dir=DATA, allow_loopback=None):
             url = normalize_url(body.url.strip(),allow_loopback)
             p = urlsplit(url)
             await resolve_public(p.hostname,p.port or (443 if p.scheme=='https' else 80),allow_loopback)
-            return app.state.manager.create(url,body.viewports,body.checks,body.name,request.state.user['id'])
+            if body.projectId:
+                from .projects import ProjectRepository
+                project=ProjectRepository(app.state.repo).get(body.projectId,request.state.user['id'])
+                if project['status']!='active': raise HTTPException(409,'归档项目不能创建扫描。')
+            return app.state.manager.create(url,body.viewports,body.checks,body.name,request.state.user['id'],body.projectId)
         except UnsafeURL as exc:
             raise HTTPException(422,str(exc)) from exc
         except ValueError as exc:
@@ -340,6 +358,15 @@ def create_app(data_dir=DATA, allow_loopback=None):
                 # cleanup as an orphan instead of failing the delete request.
                 pass
         return {'deleted':scan_id}
+
+    from .projects import install as install_projects
+    install_projects(app,allow_loopback)
+
+    from .user_center import install
+    install(app, delete_scan)
+
+    from .backend_review.routes import install as install_backend_review
+    install_backend_review(app)
 
     # Keep API routes before the existing frontend mount; no frontend framework change.
     app.mount('/',StaticFiles(directory=ROOT/'frontend',html=True),name='frontend')

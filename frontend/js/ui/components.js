@@ -121,6 +121,30 @@
     responsive: calibrationIcon('<path d="M14 15H3V4h17v4M8 15v4M5 19h7"/><rect class="icon-accent" x="16" y="10" width="6" height="11" rx="1"/>')
   });
 
+  // Review domains share the Calibration grid; paths are semantic, never random.
+  Object.assign(ICONS, {
+    contract: calibrationIcon('<path d="M8 3H4v18h16V3h-4M9 3h6v4H9zM8 12l-2 2 2 2M16 12l2 2-2 2M13 11l-2 6"/>'),
+    identity: calibrationIcon('<circle cx="8" cy="9" r="4"/><path d="m11 12 9 9m-5-5 3-3m-1 5 3-3M3 4v-1h4"/>'),
+    ownership: calibrationIcon('<circle cx="8" cy="7" r="3"/><path d="M3 19v-3a5 5 0 0 1 10 0v3M17 4h4v5M21 15v5h-5M16 11l2 2 4-5"/>'),
+    fields: calibrationIcon('<path d="M4 4h16v16H4zM4 9h16M10 9v11M7 13h.1M7 17h.1M13 13h4M13 17h4"/>'),
+    database: calibrationIcon('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>'),
+    inputBoundary: calibrationIcon('<path d="M14 4h6v16h-6M4 4h4M4 20h4M3 12h12m-4-4 4 4-4 4"/>'),
+    callback: calibrationIcon('<path d="M4 9a8 8 0 0 1 14-4l2 3M20 3v5h-5M20 15A8 8 0 0 1 6 19l-2-3M4 21v-5h5"/>'),
+    agent: calibrationIcon('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M9 10h.1M15 10h.1M9 14h6"/>'),
+    workflow: calibrationIcon('<path d="M3 4h6v6H3zM15 14h6v6h-6zM9 7h9v7m-3-3 3 3 3-3M6 10v7h5"/>'),
+    stateMachine: calibrationIcon('<circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 10 7-4m-2-1 2 1-1 2M8 14l7 4m-1-2 1 2-2 1"/>'),
+    consistency: calibrationIcon('<path d="M3 3h12v12H3zM9 9h12v12H9zM6 6h6M12 18h6"/>'),
+    recovery: calibrationIcon('<path d="M4 9a8 8 0 1 1 1 9M3 4v5h5M12 7v5l3 2"/>'),
+    job: calibrationIcon('<path d="M4 3h16v5H4zM4 11h10v5H4zM4 19h8"/><circle cx="18" cy="18" r="4"/><path d="M18 16v2l1 1"/>'),
+    budget: calibrationIcon('<path d="M4 18a9 9 0 1 1 16 0M12 5v2M5 12h2M17 12h2M12 14l4-5M7 21h10"/><circle cx="12" cy="14" r="1.5"/>'),
+    environment: calibrationIcon('<path d="M3 4h18v16H3zM3 8h18M6 6h.1M9 6h.1M6 12l3 3-3 3M12 17h5"/>'),
+    supplyChain: calibrationIcon('<path d="m12 3 8 4-8 4-8-4 8-4ZM4 7v10l8 4 8-4V7M12 11v10M8 5l8 4"/>'),
+    deployment: calibrationIcon('<path d="M4 5h12v14H4zM7 9h6M7 12h6M7 15h3M19 4v6m-3-3 3 3 3-3M19 20v-6m-3 3 3-3 3 3"/>'),
+    observability: calibrationIcon('<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><path d="M6 12h3l2-3 2 6 2-3h3"/>'),
+    regression: calibrationIcon('<path d="M4 3h12v5M4 3v18h12v-5M7 8h5M7 12h3M7 16h3M14 12h7m-3-3 3 3-3 3"/>'),
+    folder: calibrationIcon('<path d="M3 6h7l2 3h9v12H3V6ZM3 6V3h7l2 3h7v3"/>')
+  });
+
   /** 返回图标 HTML：ui.icon('name', 'class') */
   ui.icon = function (name, extraClass) {
     var svg = ICONS[name] || ICONS.info;

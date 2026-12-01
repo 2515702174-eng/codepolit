@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!requirements.lock.txt
+!package.json
+!package-lock.json
+!backend/
+!backend/**
+!frontend/
+!frontend/**
+**/.env
+**/.env.*
+**/__pycache__/
+**/*.pyc
+backend/tmp/
+backend/benchmark/
+**/*.sqlite3
+**/*.db

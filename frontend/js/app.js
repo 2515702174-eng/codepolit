@@ -42,6 +42,7 @@
   };
 
   function init() {
+    document.body.classList.toggle('is-standalone', !location.hash || /^#\/(start|editor-2d)(\?|$)/.test(location.hash));
     document.body.classList.toggle('workspace-morph-disabled', !config.ENABLE_WORKSPACE_MORPH);
 
     // 首屏即进入登录/注册时，先隐藏工作台外壳，避免侧边栏闪现
@@ -59,7 +60,7 @@
     var sidebarDemo = document.getElementById('sidebar-demo');
 
     // Share the same drawn icons between navigation, page tools and the brand.
-    var navigationIcons = { dashboard:'chart', 'scan-new':'scan', report:'doc', fix:'wrench', verification:'shield', history:'clock', settings:'settings' };
+    var navigationIcons = { projects:'folder', dashboard:'chart', 'scan-new':'scan', 'scan-design':'fields', 'screenshot-images':'screenshotUpload', 'backend-review':'shield', 'backend-reliability':'database', report:'doc', fix:'wrench', verification:'shield', history:'clock', settings:'settings' };
     Object.keys(navigationIcons).forEach(function (key) {
       var link = document.querySelector('[data-nav="' + key + '"]');
       if (!link) return;

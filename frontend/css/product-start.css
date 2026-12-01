@@ -1,0 +1,37 @@
+/* Independent product areas have no review-workbench chrome. */
+body.is-standalone .app-shell>.sidebar,body.is-standalone .topbar,body.is-standalone .workspace-scene,body.is-standalone .app-shell::before,body.is-standalone #drawer-overlay{display:none!important}
+body.is-standalone .main-wrap{margin-left:0!important;width:100%;min-height:100vh;min-height:100dvh;background:#141a21}
+body.is-standalone .main,body.is-standalone .view{padding:0!important;max-width:none;width:100%;margin:0}
+.product-start{min-height:100vh;min-height:100dvh;background:#141a21;color:#eef3f8;font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+.product-start *{box-sizing:border-box}.product-start a{color:inherit;text-decoration:none}
+.product-start-header{display:flex;align-items:center;justify-content:space-between;padding:26px 40px}
+.product-start-brand{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:650}
+.product-start-header>a:last-child{font-size:14px;color:#bdc9d5;padding:8px 12px}
+.product-start-main{max-width:1120px;margin:30px auto 0;padding:12px 40px 48px}
+.product-start h1{font-size:32px;line-height:1.3;letter-spacing:-.02em;margin:0 0 8px;font-weight:600}
+.product-start-lead{margin:0 0 36px;color:#b0bdca}
+.product-start-choices{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.product-choice{display:block;background:#1e2833;padding:24px;min-width:0;border-radius:8px}
+.product-choice:hover{background:#273542}.product-choice:focus-visible{outline:2px solid #8ccfe2;outline-offset:5px}
+.product-choice h2{font-size:24px;margin:24px 0 10px;font-weight:600}
+.product-choice p{font-size:15px;color:#becad6;margin:0;max-width:380px;min-height:50px}
+.product-choice-action{display:flex;justify-content:space-between;align-items:center;margin-top:30px;color:#bde7ee;font-size:15px}
+.product-choice-art{height:210px;position:relative;background:#131b24;overflow:hidden;border-radius:4px}
+.review-sheet{position:absolute;left:18%;top:24px;width:64%;height:170px;background:#dce4ec;padding:18px}
+.review-sheet>span{display:block;background:#687a8c;height:7px;width:70%;margin:0 0 9px}.review-sheet>span+span{width:45%;height:5px;background:#adb9c6}
+.review-evidence{position:absolute;left:18px;right:18px;top:62px;height:66px;background:#b9c7d3;outline:2px solid #b45351;outline-offset:3px}
+.review-sheet>i{position:absolute;left:18px;bottom:16px;width:48%;height:5px;background:#90a2b3}
+.review-mark{position:absolute;right:12%;bottom:20px;background:#224e48;color:#b9f2db;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px}
+.build-layers{position:absolute;left:12px;top:12px;bottom:12px;width:20%;background:#2b3948;padding:18px 8px}
+.build-layers span,.build-properties span{display:block;height:5px;background:#8b9bad;margin-bottom:14px}
+.build-layers span:nth-child(2){margin-left:8px}.build-layers span:nth-child(3){margin-left:14px}
+.build-page{position:absolute;left:26%;top:32px;bottom:28px;width:47%;background:#e9eef3;padding:18px}
+.build-page>div{height:34px;background:#bbc9d5;width:84%}
+.build-selected{position:absolute;left:18%;top:82px;width:64%;height:34px;background:#287a80;border:1px solid #3978ed}
+.build-selected i{position:absolute;width:6px;height:6px;background:white;border:1px solid #3978ed}
+.build-selected i:nth-child(1){left:-4px;top:-4px}.build-selected i:nth-child(2){right:-4px;top:-4px}.build-selected i:nth-child(3){left:-4px;bottom:-4px}.build-selected i:nth-child(4){right:-4px;bottom:-4px}
+.build-properties{position:absolute;right:12px;top:12px;bottom:12px;width:20%;background:#2b3948;padding:18px 8px}
+.product-start-foot{margin:28px 0 0;font-size:13px;color:#a7b5c3}
+@media(min-height:850px){.product-start-main{margin-top:70px}.product-choice-art{height:240px}}
+@media(max-width:700px){.product-start-header{padding:20px}.product-start-main{padding:12px 20px 32px;margin-top:10px}.product-start h1{font-size:26px}.product-start-choices{grid-template-columns:1fr;gap:18px}.product-choice{padding:20px}.product-choice-art{height:170px}.product-choice h2{font-size:22px;margin-top:18px}.product-choice p{min-height:0}.product-choice-action{margin-top:20px}}
+
